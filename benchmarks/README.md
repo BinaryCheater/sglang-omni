@@ -238,8 +238,8 @@ text outside the measured set to avoid warming its per-sample caches. Use
 Warmup uses normal generation limits and EOS handling; it does not guarantee
 that every stage reaches the requested concurrency as one batch.
 
-Separate warmup saves audio and per-request outcomes under that pass's
-`<output-dir>/c<level>/warmup/`.
+Separate warmup saves audio and per-request outcomes under each pass's
+directory, in `warmup/` (for example `<output-dir>/c16/warmup/`).
 All requests must succeed before the measured cohort starts. These outputs
 and their wall time are excluded from the main speed results and generated
 audio metadata. Apply the same warmup policy to both benchmark revisions;

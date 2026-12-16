@@ -327,7 +327,7 @@ func (l *Live) piece(text string, end time.Duration, speakers []asr.SpeakerSegme
 	}
 	seg := Segment{Source: l.Source, Start: l.pieceEnd, End: end, Text: strings.TrimSpace(rest), Final: true}
 	if len(speakers) > 0 {
-		seg.Speaker = speakers[0].Speaker
+		seg.Speaker, seg.voice = speakers[0].Speaker, speakers[0].Voice
 		if seg.Speaker == "me" {
 			seg.Source = SourceMic
 		}

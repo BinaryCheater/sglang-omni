@@ -224,7 +224,7 @@
           "label": "开：标出说话人",
           "value": "on",
           "custom": false,
-          "note": "散会后，MOSS-Transcribe-Diarize 会为远端说话人编号。",
+          "note": "散会后，MOSS-Transcribe-Diarize 会为远端说话人编号。如果只有麦克风录到了人声，就为这台 Mac 周围的人编号。",
           "short": "说话人标签",
           "effects": [
             "散会后：约 85 秒才出总结。",

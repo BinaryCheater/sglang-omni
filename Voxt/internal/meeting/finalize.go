@@ -16,11 +16,6 @@ import (
 	"github.com/sgl-project/sglang-omni/Voxt/internal/vad"
 )
 
-const (
-	vadWindowBatch  = 10 * time.Minute
-	vadOverlapBatch = time.Second
-)
-
 // ErrFinalizeRetry means the final pass stopped mid-track; live segments stay.
 var ErrFinalizeRetry = errors.New("meeting: final pass incomplete")
 
@@ -40,7 +35,11 @@ func FinalizePass(ctx context.Context, cfg Config, mt store.Meeting, onProgress 
 		return err
 	}
 	if cfg.keepLive { // the live transcript is the final one: the meeting is only filed
-		if err := (voicePass{}).save(ctx, cfg, current, previous, nil); err != nil {
+		var voiced map[Source][]Segment
+		if mode.Diarize() && prefs.Speakers && cfg.livePieces != nil && cfg.livePieces.meeting == mt.ID {
+			voiced = keptStreamVoices(cfg.livePieces, previous)
+		}
+		if err := (voicePass{}).save(ctx, cfg, current, previous, voiced); err != nil {
 			return errors.Join(err, cfg.Store.InterruptMatching(ctx, current, retryAudioUntil(cfg, current)))
 		}
 		return applyAudioRetention(ctx, cfg, current, mode)
@@ -100,6 +99,12 @@ func FinalizePass(ctx context.Context, cfg Config, mt store.Meeting, onProgress 
 			speechTotal += ts.samples
 		}
 	}
+	var room *sharedMic
+	if mtdReady && kept == nil && first == nil && !live.isMerged() {
+		if room, first = findSharedMic(ctx, cfg, audioDir, live, found); room != nil {
+			speechTotal += room.samples
+		}
+	}
 	tookSpeech := time.Since(start)
 	done := map[Source][]Segment{}
 	heads := map[Source]int{} // lines per track taken from live pieces
@@ -112,6 +117,9 @@ func FinalizePass(ctx context.Context, cfg Config, mt store.Meeting, onProgress 
 		diarize := mode.Diarize() && !live.has(src)
 		if src == SourceSystem && kept != nil {
 			diarize = diarize && mtdReady
+		}
+		if room != nil && (ts == nil || len(ts.speech) == 0) {
+			diarize = false // nothing to recognise, so a MOSS that fails to load cannot fail the pass
 		}
 		if src == SourceSystem && diarize && holdRelease != nil {
 			// MTD cannot start until the selected speech model's hold lets its server stop.
@@ -150,12 +158,29 @@ func FinalizePass(ctx context.Context, cfg Config, mt store.Meeting, onProgress 
 		}
 		if segs != nil {
 			done[src] = segs
-			if i == 0 && len(sources) > 1 && cfg.correctOverlap != nil {
+			if i == 0 && len(sources) > 1 && cfg.correctOverlap != nil && room == nil {
 				// The first track's correction hides under the next
 				// track's transcription; the text only loses whole
 				// lines to echo dropping afterwards, never rewrites.
 				cfg.correctOverlap.speculate(cfg, segs)
 			}
+		}
+	}
+	if mic, ok := done[SourceMic]; ok && first == nil {
+		if len(done[SourceSystem]) > 0 {
+			room = nil // someone spoke on the call after all
+		}
+		if room != nil && holdRelease != nil {
+			holdRelease() // as for the system track
+			holdRelease = nil
+		}
+		streamed := mode.Diarize() && prefs.Speakers && (found[SourceSystem] == nil || len(found[SourceSystem].speech) == 0)
+		if !streamed || !labelStreamVoices(mic, live, previous) {
+			done[SourceMic], first = room.finish(ctx, cfg, audioDir, mic, previous, names, func(p float64) {
+				if onProgress != nil {
+					onProgress(base + p*(1-base))
+				}
+			})
 		}
 	}
 	tookRecognise := time.Since(start) - tookSpeech
@@ -313,7 +338,7 @@ func diarizeTrack(ctx context.Context, src Source, d asr.Diarizer, req asr.FileR
 		if req.Prompt != "" {
 			sub.Prompt += "\n" + req.Prompt
 		}
-		if carry != "" {
+		if carry != "" && src == SourceSystem { // the microphone has sampledDiarizer
 			sub.Prompt += "\nThis recording's earlier part ended with these labeled segments; the same voices keep their labels:\n" + carry
 		}
 		res, err := d.Diarize(ctx, sub)
@@ -485,65 +510,11 @@ func transcribeChunks(ctx context.Context, src Source, ft asr.FileTranscriber, r
 }
 
 func segmentToStore(s Segment, src Source) store.MeetingSegment {
-	sp := s.Speaker
-	if src == SourceMic && sp == "" {
-		sp = "me"
-	}
 	return store.MeetingSegment{
-		Source: toSegmentSource(src), Speaker: sp,
+		Source: toSegmentSource(src), Speaker: s.Speaker,
 		StartMS: s.Start.Milliseconds(), EndMS: s.End.Milliseconds(),
 		Text: s.Text, Translation: s.Translation, Final: true,
 	}
-}
-
-func speechRegions(ctx context.Context, pcm []byte, rate int, model vad.Model) ([]vad.Segment, error) {
-	if rate <= 0 {
-		rate = asr.SampleRate
-	}
-	samples := len(pcm) / 2
-	win := int(vadWindowBatch.Seconds() * float64(rate))
-	if model != nil && samples <= win {
-		segs, err := model.Speech(ctx, pcm, rate)
-		if err == nil {
-			return segs, nil
-		}
-	}
-	return batchedSpeechRegions(ctx, pcm, rate, model), nil
-}
-
-func batchedSpeechRegions(ctx context.Context, pcm []byte, rate int, model vad.Model) []vad.Segment {
-	win := int(vadWindowBatch.Seconds() * float64(rate))
-	ovl := int(vadOverlapBatch.Seconds() * float64(rate))
-	samples := len(pcm) / 2
-	var merged vad.Analysis
-	for start := 0; start < samples; {
-		end := min(start+win, samples)
-		chunk := pcm[start*2 : end*2]
-		var part vad.Analysis
-		usedModel := false
-		if model != nil {
-			if segs, err := model.Speech(ctx, chunk, rate); err == nil {
-				usedModel = true
-				if len(segs) > 0 {
-					energy := vad.Analyze(chunk, rate, vad.Defaults())
-					part = vad.FromSegments(segs, end-start, energy)
-				}
-			}
-		}
-		if !usedModel {
-			part = vad.Analyze(chunk, rate, vad.Defaults())
-		}
-		for i := range part.Segments {
-			part.Segments[i].Start += start
-			part.Segments[i].End += start
-		}
-		merged = vad.Merge(merged, part)
-		if end >= samples {
-			break
-		}
-		start = max(end-ovl, start+1)
-	}
-	return merged.Segments
 }
 
 func readTrackPCM(cfg Config, path string) ([]byte, int, error) {

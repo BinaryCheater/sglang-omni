@@ -258,7 +258,7 @@
   "Fewer recognition errors than with labels in the test.": "测试中识别错误比开说话人标签时少。",
   "Live speaker labels work independently.": "实时说话人编号由单独的开关控制。",
   "On: label speakers": "开：标出说话人",
-  "MOSS-Transcribe-Diarize numbers remote speakers after the meeting.": "散会后，MOSS-Transcribe-Diarize 会为远端说话人编号。",
+  "MOSS-Transcribe-Diarize numbers remote speakers after the meeting. If only the microphone heard people, it numbers those around this Mac.": "散会后，MOSS-Transcribe-Diarize 会为远端说话人编号。如果只有麦克风录到了人声，就为这台 Mac 周围的人编号。",
   "After it ends: about 85 s before the summary.": "散会后：约 85 秒才出总结。",
   "More recognition errors in the test, and fewer names and terms right.": "测试中识别错误更多，人名和术语也认对得更少。",
   "Needs MOSS-Transcribe-Diarize, and Chinese or English as the spoken language.": "需要安装 MOSS-Transcribe-Diarize，说话语言选中文或英文。",

@@ -82,7 +82,10 @@ type FileRequest struct {
 type SpeakerSegment struct {
 	Start, End time.Duration
 	Speaker    string
-	Text       string
+	// Voice is the number of the voice behind "me", when a stereo stream
+	// told voices apart on the microphone; "" otherwise.
+	Voice string
+	Text  string
 }
 
 // Result is a finished transcription.

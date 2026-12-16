@@ -244,7 +244,7 @@
           "label": "On: label speakers",
           "value": "on",
           "custom": false,
-          "note": "MOSS-Transcribe-Diarize numbers remote speakers after the meeting.",
+          "note": "MOSS-Transcribe-Diarize numbers remote speakers after the meeting. If only the microphone heard people, it numbers those around this Mac.",
           "short": "Speaker labels",
           "effects": [
             "After it ends: about 85 s before the summary.",

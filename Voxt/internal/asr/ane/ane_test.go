@@ -341,6 +341,15 @@ func TestPieceSpeakers(t *testing.T) {
 	if got := theirs.speakers(spk, false); got[0].Speaker != "s2" {
 		t.Errorf("a named speaker's partial: %+v", got)
 	}
+	// The voice behind "me" is told apart too; a new process goes on after it.
+	spk = &speakers{}
+	if got := (message{Speaker: &k, Me: &me}).speakers(spk, true); got[0].Voice != "s2" {
+		t.Errorf("my piece's voice: %+v", got)
+	}
+	again := (&Engine{meetings: map[string]*speakers{"m": spk}}).meetingSpeakers("m", &proc{})
+	if got := (message{Speaker: &k, Me: &me}).speakers(again, true); got[0].Voice != "s4" {
+		t.Errorf("my piece's voice in a new process: %+v", got)
+	}
 	if got := (message{Me: &me}).speakers(nil, true); len(got) != 1 || got[0].Speaker != "me" {
 		t.Errorf("my piece without system audio: %+v", got)
 	}

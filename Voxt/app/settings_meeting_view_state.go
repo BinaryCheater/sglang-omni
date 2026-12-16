@@ -150,7 +150,7 @@ func meetingSpeakersChoice(translator *i18n.Translator, on, mtd bool) featureSel
 				translator.T("Live speaker labels work independently."),
 			}},
 		{Label: translator.T("On: label speakers"), Short: translator.T("Speaker labels"), Value: "on",
-			Note: translator.T("MOSS-Transcribe-Diarize numbers remote speakers after the meeting."),
+			Note: translator.T("MOSS-Transcribe-Diarize numbers remote speakers after the meeting. If only the microphone heard people, it numbers those around this Mac."),
 			Effects: []string{
 				translator.T("After it ends: about 85 s before the summary."),
 				translator.T("More recognition errors in the test, and fewer names and terms right."),

@@ -78,6 +78,7 @@ Go 代码、Swift helper 和 `scripts/` 读取的每个 `VOXTNEW_*` 变量，用
 - [docs/eval.md](eval.md)：模型在评测集上的质量，以及由此做的决定。
 - [docs/helper-protocol.md](helper-protocol.md)：辅助进程的协议。
 - [docs/history-access.md](history-access.md)：让这台 Mac 上的脚本和 agent 读取听写历史（默认关闭）。
+- [docs/speech-api.md](speech-api.md)：通过本机 API 让其他 App 使用语音识别（默认关闭）。
 - [docs/manual-test.md](manual-test.md)：在 Mac 上手动验证的清单，以及自动的真机测试。
 - [docs/release.md](release.md)：构建、签名、公证和发布，以及更新。
 - [AGENTS.md](../AGENTS.md)：改动规则（文字、线程、协议）。

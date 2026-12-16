@@ -150,6 +150,7 @@ https://github.com/user-attachments/assets/ab31c202-9415-47a1-b1d3-bc91a7285e8b
 - **给你自己的脚本和 agent**：让这台 Mac 上的其他程序[读取听写历史](docs/history-access.md)，默认关闭。
 - **用脚本或 agent 改设置**：[每一项设置、存在哪里、怎样安全地修改](docs/settings.md)。
 - **把录音和视频转成字幕**：[`Voxt transcribe`](docs/transcribe.md) 用你的语音识别模型把本地音频或视频文件转成 SRT 或纯文本。
+- **让其他 App 使用语音识别**：[本机 API](docs/speech-api.md) 兼容 OpenAI 格式，可以传文件，也可以边传音频边取文字，默认关闭。
 
 ## 开发者
 

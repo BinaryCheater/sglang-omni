@@ -29,7 +29,7 @@ This section is for this fork only. Keep it out of upstream pull requests. Befor
 ### Branches
 
 - `main` mirrors `upstream/main`. Do not commit to it.
-- `personal` is the build for daily use. It holds every feature the user wants.
+- `personal` is the build for daily use. It holds every feature the user wants. [Voxt/docs/personal-build.md](Voxt/docs/personal-build.md) builds it, installs it and goes back.
 - Each feature gets its own `feat/<name>` branch: from `upstream/main` if it may go upstream, from `personal` if it is for personal use only. Merge it into `personal` when it works.
 - When upstream merges a feature, drop the fork's version from `personal`.
 

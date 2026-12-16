@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/hehehai/actnowkit/sounds"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/dictation"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/helper"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/helper/helpertest"
@@ -85,6 +86,7 @@ func newSessionAppIn(t *testing.T, dir, opts string, set func(*settings.Settings
 	}
 	pasteLog := filepath.Join(t.TempDir(), "paste.jsonl")
 	a := newApp(lib, &helperHost{bin: self, env: helpertest.Env("frame-ms=20," + helpertest.Opt("paste-log", pasteLog) + "," + opts)})
+	a.cuePlayer = sounds.NewPlayer(a.soundCat, sounds.Silent{}) // a Mac would play the cues aloud
 	a.measureHook = guessText
 	s := &sessionApp{app: a, t: t, queue: make(chan func(), 4096), pasteLog: pasteLog}
 	a.copyText = func(string) error { return nil } // the real clipboard blocks without a UI session

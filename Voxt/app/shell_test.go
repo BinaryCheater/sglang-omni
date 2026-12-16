@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/ui"
+	"github.com/hehehai/actnowkit/sounds"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/core"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/helper"
 	"github.com/sgl-project/sglang-omni/Voxt/internal/helper/helpertest"
@@ -685,6 +686,7 @@ func TestHelperProcess(t *testing.T) {
 	t.Cleanup(lib.close)
 	queue := make(chan func(), 256)
 	a := newApp(lib, &helperHost{bin: self, env: helpertest.Env("press=transcribe/0")})
+	a.cuePlayer = sounds.NewPlayer(a.soundCat, sounds.Silent{}) // a Mac would play the cues aloud
 	a.postQueue = func(fn func()) { queue <- fn }
 	pump := func(what string, cond func() bool) {
 		t.Helper()

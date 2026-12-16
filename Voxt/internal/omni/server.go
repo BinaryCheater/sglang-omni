@@ -52,6 +52,7 @@ var errRetired = errors.New("omni: the server was replaced")
 type lease struct {
 	s    *server
 	p    *process
+	end  func() // ends the use at Config.Priority; nil for none
 	once sync.Once
 }
 
@@ -60,7 +61,12 @@ func (l *lease) endpoint() endpoint { return l.p.ep }
 // release ends the use: the last one arms the idle timer, or stops a
 // retired server.
 func (l *lease) release() {
-	l.once.Do(func() { l.s.unlease(l.p) })
+	l.once.Do(func() {
+		l.s.unlease(l.p)
+		if l.end != nil {
+			l.end()
+		}
+	})
 }
 
 // broken says the process hung (a stalled Final): it is killed, and the
@@ -122,11 +128,13 @@ func (s *server) launch(op *startOp) {
 	s.mu.Lock()
 	s.start, s.spawned = nil, nil
 	switch {
-	case err != nil:
-		op.err = &asr.Error{Kind: asr.KindServer, Provider: Provider, Detail: "the local speech model did not start: " + err.Error(), Err: err}
 	case s.retired:
 		op.err = &asr.Error{Kind: asr.KindServer, Provider: Provider, Detail: "the speech model was switched", Err: errRetired}
-		go p.stop()
+		if p != nil {
+			go p.stop()
+		}
+	case err != nil:
+		op.err = &asr.Error{Kind: asr.KindServer, Provider: Provider, Detail: "the local speech model did not start: " + err.Error(), Err: err}
 	default:
 		s.proc, s.loaded = p, p
 		if s.leases == 0 {
@@ -136,9 +144,11 @@ func (s *server) launch(op *startOp) {
 	}
 	s.mu.Unlock()
 	if err != nil {
-		s.rt.logf("error", "%s did not start: %v", s.spec.ID, err)
 		if s.isRetired() {
+			s.rt.logf("info", "%s stopped while it loaded", s.spec.ID)
 			s.markStopped()
+		} else {
+			s.rt.logf("error", "%s did not start: %v", s.spec.ID, err)
 		}
 	} else {
 		s.rt.logf("info", "%s ready on %s:%d after %v (pid %d)", s.spec.ID, p.ep.host, p.ep.port, time.Since(started).Round(time.Millisecond), p.ep.pid)
@@ -154,7 +164,7 @@ func (s *server) launch(op *startOp) {
 // calls it, one start at a time, so draft needs no lock.
 func (s *server) startProcess() (*process, error) {
 	p, err := s.spawnReady(s.draft)
-	if err != nil && s.draft != "" {
+	if err != nil && s.draft != "" && !s.isRetired() {
 		s.rt.logf("warning", "%s did not start with its draft (%v): starting without it", s.spec.ID, err)
 		s.draft = ""
 		p, err = s.spawnReady("")
@@ -263,7 +273,8 @@ func (s *server) rearm() {
 }
 
 // retire stops the server once its uses end, for why; no new use gets
-// it.
+// it. One still loading its model stops at once: nobody will use it, and
+// the next speech model waits for it.
 func (s *server) retire(why string) {
 	s.mu.Lock()
 	s.retired = true
@@ -277,7 +288,11 @@ func (s *server) retire(why string) {
 		s.proc = nil
 	}
 	nothing := p == nil && s.spawned == nil && s.start == nil
+	loading := s.spawned
 	s.mu.Unlock()
+	if loading != nil {
+		loading.kill()
+	}
 	switch {
 	case idle:
 		s.rt.logf("info", "%s stopped: %s", s.spec.ID, why)

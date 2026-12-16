@@ -64,6 +64,9 @@ type Config struct {
 	// family's memory budget makes room); it may block a little. nil:
 	// nothing.
 	BeforeLoad func(ctx context.Context, id string)
+	// Priority decides between the user's uses of the speech models and
+	// other apps' (asr.Yielding contexts); nil: one of the runtime's own.
+	Priority *asr.Priority
 }
 
 // beforeLoadTimeout bounds Config.BeforeLoad.
@@ -133,6 +136,9 @@ func NewRuntime(cfg Config) *Runtime {
 	if cfg.Log == nil {
 		cfg.Log = func(string, string) {}
 	}
+	if cfg.Priority == nil {
+		cfg.Priority = &asr.Priority{}
+	}
 	rt := &Runtime{cfg: cfg, events: resident.NewQueue(cfg.OnModel), servers: map[string]*server{}}
 	rt.idle.Store(int64(cfg.IdleTimeout))
 	rt.afterFunc = func(d time.Duration, f func()) func() {
@@ -192,23 +198,63 @@ var errClosed = errors.New("omni: the runtime is closed")
 // draft ("" none), starting it if it is not running (and waiting for it,
 // at most until ctx ends). Release the lease when the use ends. Taking a
 // speech model retires the other speech models' servers, the same model
-// with another draft among them (they stop once their uses end).
+// with another draft among them (they stop once their uses end). Another
+// app's use (asr.Yielding) fails with asr.ErrBusy while the user has one,
+// and ends when the user starts one (Config.Priority).
 func (rt *Runtime) acquire(ctx context.Context, spec Spec, dir, draft string) (*lease, error) {
+	end, err := rt.startUse(ctx, spec)
+	if err != nil {
+		return nil, err
+	}
 	for {
-		s, err := rt.serverFor(spec, dir, draft)
+		s, err := rt.serverFor(ctx, spec, dir, draft)
 		if err != nil {
+			end()
 			return nil, err
 		}
 		l, err := s.acquire(ctx)
+		if err == nil {
+			l.end = end
+			return l, nil
+		}
 		if !errors.Is(err, errRetired) || ctx.Err() != nil {
-			return l, err
+			end()
+			return nil, busyError(ctx, err)
 		}
 	}
 }
 
-func (rt *Runtime) serverFor(spec Spec, dir, draft string) (*server, error) {
+// startUse asks Config.Priority for a use of spec's model. Silero is
+// nobody's to wait for: it runs beside the speech models.
+func (rt *Runtime) startUse(ctx context.Context, spec Spec) (end func(), err error) {
+	if spec.ASR == nil {
+		return func() {}, nil
+	}
+	end, err = rt.cfg.Priority.Start(ctx)
+	if err != nil {
+		return nil, busyError(ctx, err)
+	}
+	return end, nil
+}
+
+// busyError is err, or asr.ErrBusy's error when the user's use of the
+// models is what refused or cancelled this one.
+func busyError(ctx context.Context, err error) error {
+	if errors.Is(err, asr.ErrBusy) || errors.Is(context.Cause(ctx), asr.ErrBusy) {
+		return &asr.Error{Kind: asr.KindQuota, Provider: Provider, Detail: "Voxt is using speech recognition", Retryable: true, Err: asr.ErrBusy}
+	}
+	return err
+}
+
+func (rt *Runtime) serverFor(ctx context.Context, spec Spec, dir, draft string) (*server, error) {
 	key := spec.ID + "\x00" + dir + "\x00" + draft
 	rt.mu.Lock()
+	// Checked under the lock: a use the user's cancelled must not retire
+	// the server the user's just took.
+	if cause := context.Cause(ctx); errors.Is(cause, asr.ErrBusy) {
+		rt.mu.Unlock()
+		return nil, busyError(ctx, cause)
+	}
 	if rt.closed {
 		rt.mu.Unlock()
 		return nil, &asr.Error{Kind: asr.KindServer, Provider: Provider, Detail: "the speech runtime has stopped", Err: errClosed}
@@ -341,11 +387,19 @@ func (rt *Runtime) forget(s *server) {
 
 // Warm starts spec's server for dir (with the draft in draft, "" none) in
 // the background, so that a first use does not wait for the model's load
-// (a session starting). It is stopped again when idle.
+// (a session starting). It is stopped again when idle. It is the user's
+// (another app's use of the speech models ends), but nobody waits for it
+// to load: the dictation it is for has a use of its own.
 func (rt *Runtime) Warm(spec Spec, dir, draft string) {
 	// Bind before returning so Unload can retire even a queued warm-up.
 	// Only an actual request may restart a retired server.
-	s, err := rt.serverFor(spec, dir, draft)
+	end, err := rt.startUse(context.Background(), spec)
+	if err != nil {
+		rt.logf("warning", "warming %s: %v", spec.ID, err)
+		return
+	}
+	s, err := rt.serverFor(context.Background(), spec, dir, draft)
+	end()
 	if err != nil {
 		rt.logf("warning", "warming %s: %v", spec.ID, err)
 		return

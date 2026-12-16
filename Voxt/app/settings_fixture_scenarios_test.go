@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"syscall"
 	"time"
 
 	"github.com/hehehai/actnowkit/registry"
@@ -35,6 +36,7 @@ type settingsFixtureInput struct {
 	shortcuts      settingsShortcutsStateInput
 	privacy        settingsPrivacyStateInput
 	historyAccess  historyAccessStateInput
+	speechAPI      speechAPIStateInput
 	storage        settingsStorageStateInput
 	about          settingsAboutStateInput
 	updates        updatesViewStateInput
@@ -165,7 +167,11 @@ func settingsFixtureScenarios() []meetingFixtureScenario {
 	offlinePrivacy.settings.privacy.Privacy = settings.Privacy{}
 	offlinePrivacy.settings.privacy.HasUpdateFeed = false
 	offlinePrivacy.settings.historyAccess = historyAccessStateInput{}
+	offlinePrivacy.settings.speechAPI = speechAPIStateInput{}
 	scenarios = append(scenarios, offlinePrivacy)
+	portTaken := newSettingsFixtureScenario("settings-privacy-speech-api-port-taken", "privacy")
+	portTaken.settings.speechAPI = speechAPIStateInput{Settings: settings.SpeechAPI{On: true, Port: 8080}, Err: syscall.EADDRINUSE}
+	scenarios = append(scenarios, portTaken)
 	clearHistory := newSettingsFixtureScenario("settings-privacy-clear-confirmation", "privacy")
 	clearHistory.settings.privacy.ClearHistoryAsk = true
 	scenarios = append(scenarios, clearHistory)
@@ -314,6 +320,7 @@ func newSettingsFixtureScenario(name, section string) meetingFixtureScenario {
 			Privacy: scenario.settings.preferences.Privacy, HasUpdateFeed: true,
 		}
 		scenario.settings.historyAccess = historyAccessFixtureInput()
+		scenario.settings.speechAPI = speechAPIStateInput{Settings: settings.SpeechAPI{On: true}, Listening: true, Key: "voxt-FIXTUREKEY0000"}
 	case "storage":
 		scenario.settings.storage = settingsFixtureStorageInput()
 	case "about":

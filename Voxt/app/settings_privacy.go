@@ -23,7 +23,7 @@ type settingsPrivacyLocalUI struct {
 	clearHistoryAsk            bool
 }
 
-func privacySettings(c *ui.Context, state settingsPrivacyViewState, actions settingsPrivacyActions, local *settingsPrivacyLocalUI, historyLocal *historyAccessLocalUI) {
+func privacySettings(c *ui.Context, state settingsPrivacyViewState, actions settingsPrivacyActions, local *settingsPrivacyLocalUI, historyLocal *historyAccessLocalUI, speechLocal *speechAPILocalUI) {
 	t := c.Theme()
 	sectionTitle(c, i18n.T("What leaves this Mac"))
 	ui.Column(c.Key("priv-list")).Gap(px(t, sp1)).Children(func() {
@@ -84,6 +84,7 @@ func privacySettings(c *ui.Context, state settingsPrivacyViewState, actions sett
 	})
 
 	historyAccessSection(c, &state.HistoryAccess, actions, historyLocal) // history_access.go
+	speechAPISection(c, &state.SpeechAPI, actions, speechLocal)          // speech_api.go
 
 	sectionTitle(c, i18n.T("Logs"))
 	settingRow(c, "priv-log-text", i18n.T("Write text to the log"), i18n.T("When off, the log has no text, only lengths and timings. Turn it on only to report a problem."), func() {

@@ -244,3 +244,11 @@ Power-saving meeting final pass keeps live speaker numbers	L	TestMergedFinalPass
 Meeting speakers sharing one microphone	L	TestFinalizeLabelsASharedMicrophone	Checked with MOSS on synthetic voices only; a real room with distance and noise is checked by hand
 Meeting speakers sharing one microphone	L	TestRetranscribingASharedMicrophoneKeepsNames	none
 Power-saving meeting speakers sharing one microphone	L	TestPowerSavingLabelsASharedMicrophone	Not run with the real Nemotron 3 on a shared microphone
+Speech API: transcribe a file for another app	L	TestUpload	none
+Speech API: live audio, text before it ends	L	TestRealtime	none
+Speech API: the model is held for a session, then unloaded	L	TestSpeechAPI	none
+Speech API: dictations and meetings go first	L	TestUserPreempts	none
+Speech API: dictations and meetings go first	L	TestSpeechAPIWaits	none
+Speech API: key, port and web pages	L	TestGuard	none
+Speech API: key, port and web pages	L	TestSpeechAPISettings	The Keychain itself is checked by hand
+Speech API on the real models	M	TestSpeechAPIReal	By hand, not in the Mac scripts

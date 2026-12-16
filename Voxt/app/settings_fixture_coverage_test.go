@@ -311,8 +311,15 @@ func checkSettingsPrivacyFixtures(t *testing.T, locale string, fixtures map[stri
 	if normal.Online == offline.Online {
 		t.Errorf("%s: online and offline privacy fixtures have the same network text", locale)
 	}
-	if offline.KeepHistory || offline.KeepAudio || offline.KeepAudioEnabled || offline.LogText || offline.HistoryAccess.On {
+	if offline.KeepHistory || offline.KeepAudio || offline.KeepAudioEnabled || offline.LogText || offline.HistoryAccess.On || offline.SpeechAPI.On {
 		t.Errorf("%s: offline/disabled privacy fixture has an enabled feature: %+v", locale, offline)
+	}
+	if api := normal.SpeechAPI; api.Address == "" || api.Problem != "" || strings.Contains(api.Key, "FIXTURE") {
+		t.Errorf("%s: the speech API fixture does not listen, or shows its key: %+v", locale, api)
+	}
+	taken := requireSettingsDialogFixture(t, locale, fixtures, "settings-privacy-speech-api-port-taken").Privacy.SpeechAPI
+	if taken.Address != "" || !strings.Contains(taken.Problem, "8080") {
+		t.Errorf("%s: the port-taken fixture does not say so: %+v", locale, taken)
 	}
 	clearHistory := requireSettingsDialogFixture(t, locale, fixtures, "settings-privacy-clear-confirmation").Privacy
 	if !clearHistory.ClearHistoryAsk {

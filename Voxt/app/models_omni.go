@@ -43,6 +43,8 @@ type omniState struct {
 	// speechWarmed: Transcribe's speech model was warmed at the start
 	// (warmSpeech; main thread only).
 	speechWarmed bool
+	// speechPriority puts the user's recognition before the speech API's.
+	speechPriority asr.Priority
 	// omniCache holds the folders of links omniFolder makes ("": the
 	// system's temporary folder, in tests).
 	omniCache string
@@ -70,7 +72,7 @@ func (a *app) omniRuntime() (*omni.Runtime, error) {
 	}
 	speech := keepIdle(a.keepSetting()) // models_keep.go
 	a.omniRT = omniNewRuntime(omni.Config{Binary: bin, Log: a.omniLog, IdleTimeout: speech,
-		OnModel: a.modelEvents(workerOmni), BeforeLoad: a.beforeLoad()}) // family_runtime.go
+		Priority: &a.speechPriority, OnModel: a.modelEvents(workerOmni), BeforeLoad: a.beforeLoad()}) // family_runtime.go
 	return a.omniRT, nil
 }
 
@@ -86,8 +88,10 @@ func (a *app) omniLog(level, msg string) {
 // openOmniASR opens speech model id in dir (local.ASROpener), with
 // Silero and the model's draft when they are installed, and starts
 // loading both: the first session's model loads while the user speaks.
-// Later calls only touch the servers (their idle time starts again).
-func (a *app) openOmniASR(_ context.Context, id, dir string) (asr.Provider, error) {
+// Later calls only touch the servers (their idle time starts again). For
+// another app (asr.Yielding) nothing loads yet: its first use does, when
+// the user has none.
+func (a *app) openOmniASR(ctx context.Context, id, dir string) (asr.Provider, error) {
 	a.omniMu.Lock()
 	defer a.omniMu.Unlock()
 	if a.omniEnd {
@@ -115,6 +119,9 @@ func (a *app) openOmniASR(_ context.Context, id, dir string) (asr.Provider, erro
 			a.omniASR = map[string]*omni.ASR{}
 		}
 		a.omniASR[key] = p
+	}
+	if asr.Yields(ctx) {
+		return p, nil
 	}
 	p.Warm()
 	if v != nil {

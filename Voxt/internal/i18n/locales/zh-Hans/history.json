@@ -118,7 +118,6 @@
   "Last read": "最近一次读取",
   "Read log…": "读取记录…",
   "Command line": "命令行用法",
-  "How to use it": "使用说明",
   "Let programs on this Mac read the history?": "允许这台 Mac 上的程序读取历史吗？",
   "Any program you run can then read the text Voxt transcribed, translated and rewrote and the app names, but not the recordings or web addresses. Voxt cannot see where a program sends it.": "打开后，你运行的任何程序都能读到 Voxt 转录、翻译和改写的文字和 App 名称，但读不到录音和网址。程序会把文字发到哪里，Voxt 无从得知。",
   "Read log": "读取记录",

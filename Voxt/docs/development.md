@@ -147,6 +147,8 @@ This table lists every `VOXTNEW_*` variable that the Go code, the Swift helper o
 | `VOXTNEW_SNAPSHOTS_OUT` | File where `TestRealSnapshots` in `internal/models` writes its list. | Unset: the test skips |
 | `VOXTNEW_SNAPSHOTS_SIZE` | Window size for the snapshots, as `WxH` or `min`. | Unset: the default window size |
 | `VOXTNEW_SNAPSHOT_ICONS` | Directory of app icon PNGs that the fake helper of the snapshot tests returns. | Unset: no icons |
+| `VOXTNEW_SPEECH_API` | `1` runs the speech API on the real models (`TestSpeechAPIReal`, [speech-api.md](speech-api.md)). | Unset: the test skips |
+| `VOXTNEW_SPEECH_API_SERVE` | How long (`5m`) `TestSpeechAPIReal` keeps its server for other clients afterwards. | Unset: it ends |
 | `VOXTNEW_SWIFT_DISABLE_SANDBOX` | `1` makes `scripts/build-helper.sh` pass `--disable-sandbox` to SwiftPM, for a caller that already isolates the build. | Unset: SwiftPM's own sandbox |
 | `VOXTNEW_TEXTFIT_AUDIT` | `1` lists text that does not fit. `strict` fails on any. | Unset: no audit |
 | `VOXTNEW_TEXTFIT_AUDIT_OUT` | File where the text fit audit writes its list. | Unset: log only |
@@ -173,6 +175,7 @@ The [UI development guide](ui-development.md) explains how to render fixtures an
 - [docs/eval.md](eval.md): the models' quality on an eval set, and the decisions it led to.
 - [docs/helper-protocol.md](helper-protocol.md): the helper's protocol.
 - [docs/history-access.md](history-access.md): reading the dictation history from scripts and agents on this Mac (off by default).
+- [docs/speech-api.md](speech-api.md): speech recognition for other apps on this Mac, over a local API (off by default).
 - [docs/manual-test.md](manual-test.md): the checks by hand on a Mac (in Chinese), and the automated Mac tests.
 - [docs/release.md](release.md): building, signing, notarising and publishing a release; updates (in Chinese).
 - [AGENTS.md](../AGENTS.md): the rules for changes (strings, threading, the protocols).

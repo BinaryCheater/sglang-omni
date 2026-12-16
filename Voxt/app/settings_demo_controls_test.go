@@ -116,6 +116,9 @@ func settingsDemoControlCases() []settingsDemoCase {
 			}
 		}},
 		{name: "log text", fixture: "en/settings-privacy-normal", scroll: "Write text to the log", steps: historySteps("Log what was said"), want: []string{"setLogText true"}},
+		{name: "speech API off", fixture: "en/settings-privacy-normal", scroll: "Turn on the speech API", steps: historySteps("Turn on the speech API"), want: []string{"setSpeechAPI false"}},
+		{name: "speech API address", fixture: "en/settings-privacy-normal", scroll: "Copy the address", steps: historySteps("Copy the address", "How to use the speech API"), want: []string{"copySpeechAPIAddress", "openSpeechAPIDocs"}},
+		{name: "speech API key", fixture: "en/settings-privacy-normal", scroll: "Copy the key", steps: historySteps("Copy the key", "New key"), want: []string{"copySpeechAPIKey", "renewSpeechAPIKey"}},
 		{name: "privacy access off", fixture: "en/settings-privacy-normal", scroll: "Allow reading", steps: historySteps("Allow reading"), want: []string{"setHistoryAccess false"}},
 		{name: "privacy access selection", fixture: "en/settings-privacy-normal", scroll: "Include selected text", steps: historySteps("Include selected text"), want: []string{"setHistorySelection false"}},
 		{name: "privacy access log", fixture: "en/settings-privacy-normal", scroll: "Read log…", steps: historySteps("Read log…", "Done"), check: func(t *testing.T, host *meetingDemoHost) {

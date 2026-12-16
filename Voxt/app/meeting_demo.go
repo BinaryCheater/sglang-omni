@@ -31,6 +31,7 @@ type meetingDemoHost struct {
 	insightsClosed        bool // Home's Looking back, folded in the demo
 	historySettingsUI     historySettingsLocalUI
 	historyAccessUI       historyAccessLocalUI
+	speechAPIUI           speechAPILocalUI
 	updatesUI             updatesLocalUI
 	onboardingUI          onboardingLocalUI
 	appEnhancementUI      appEnhancementLocalUI

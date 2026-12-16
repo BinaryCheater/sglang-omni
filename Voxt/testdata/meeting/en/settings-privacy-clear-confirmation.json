@@ -84,6 +84,13 @@
           "Jan 2 15:03 · 1 entry · daily-editor (fixture-shell)",
           "Jan 2 15:02 · Status check · Unknown program"
         ]
+      },
+      "speech_api": {
+        "on": true,
+        "port": 18650,
+        "address": "http://127.0.0.1:18650/v1",
+        "key": "vox…0000",
+        "problem": ""
       }
     }
   }

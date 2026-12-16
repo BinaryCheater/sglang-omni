@@ -19,6 +19,7 @@ type settingsPrivacyViewState struct {
 	LogText          bool                   `json:"log_text"`
 	ClearHistoryAsk  bool                   `json:"clear_history_ask"`
 	HistoryAccess    historyAccessViewState `json:"history_access"`
+	SpeechAPI        speechAPIViewState     `json:"speech_api"`
 }
 
 type settingsPrivacyStateInput struct {
@@ -27,6 +28,7 @@ type settingsPrivacyStateInput struct {
 	HasUpdateFeed   bool
 	ClearHistoryAsk bool
 	HistoryAccess   historyAccessViewState
+	SpeechAPI       speechAPIViewState
 }
 
 func buildSettingsPrivacyViewState(translator *i18n.Translator, input settingsPrivacyStateInput) settingsPrivacyViewState {
@@ -39,6 +41,6 @@ func buildSettingsPrivacyViewState(translator *i18n.Translator, input settingsPr
 		SendClipboardWithSelection: input.Privacy.SendClipboardImageWithSelection,
 		KeepHistory:                input.Privacy.KeepHistory, KeepAudio: input.Privacy.KeepAudio, KeepAudioEnabled: input.Privacy.KeepHistory,
 		SessionsOn: input.SessionsOn,
-		LogText:    input.Privacy.LogText, ClearHistoryAsk: input.ClearHistoryAsk, HistoryAccess: input.HistoryAccess,
+		LogText:    input.Privacy.LogText, ClearHistoryAsk: input.ClearHistoryAsk, HistoryAccess: input.HistoryAccess, SpeechAPI: input.SpeechAPI,
 	}
 }

@@ -32,6 +32,7 @@ github.com/sgl-project/sglang-omni/Voxt
 ├── internal/
 │   ├── core/             event bus, ULIDs, error sentinels, notifications and log lines        (leaf)
 │   ├── settings/         the typed, versioned settings document (v1) + Service                 (leaf)
+│   ├── speechapi/        speech recognition for other apps (docs/speech-api.md): OpenAI's transcription endpoints on 127.0.0.1, behind an Engine whose uses give way to the user's (asr.Priority)
 │   ├── store/            persistence contract: Documents, History, Dictionary
 │   │   └── sqlitestore/  SQLite (MyGo plugin): migrations, backup, FTS5 trigram, maintenance
 │   ├── helper/           supervisor of voxtnew-helper: handshake, restarts, stderr to the log, call traces

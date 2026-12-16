@@ -81,6 +81,13 @@
         "last_read": "No reads yet",
         "command": "",
         "read_lines": null
+      },
+      "speech_api": {
+        "on": false,
+        "port": 18650,
+        "address": "",
+        "key": "",
+        "problem": ""
       }
     }
   }

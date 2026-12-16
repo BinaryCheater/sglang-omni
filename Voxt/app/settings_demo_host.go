@@ -32,6 +32,7 @@ func (host *meetingDemoHost) resetSettingsDemo(fixture meetingDemoFixture) {
 				keepHistory: privacy.KeepHistory, keepAudio: privacy.KeepAudio, logText: privacy.LogText,
 				sendWindow: privacy.SendWindow, sendClipboard: privacy.SendClipboard, sendClipboardWithSelection: privacy.SendClipboardWithSelection, clearHistoryAsk: privacy.ClearHistoryAsk,
 			}
+			host.speechAPIUI = speechAPILocalUI{on: privacy.SpeechAPI.On, port: float64(privacy.SpeechAPI.Port)}
 			access := privacy.HistoryAccess
 			host.historyAccessUI = historyAccessLocalUI{
 				historyAccess: access.On, historySelection: access.Selection, ask: access.Ask, listOpen: access.ListOpen,
@@ -73,7 +74,7 @@ func (host *meetingDemoHost) resetSettingsDemo(fixture meetingDemoFixture) {
 	}
 	host.settingsDialogUI = settingsDialogLocalUI{
 		Open: &host.settingsOpen, Router: host.settingsRouter, Form: &host.settingsForm,
-		HistoryAccess: &host.historyAccessUI, Storage: &host.settingsStorageUI, Updates: &host.updatesUI,
+		HistoryAccess: &host.historyAccessUI, SpeechAPI: &host.speechAPIUI, Storage: &host.settingsStorageUI, Updates: &host.updatesUI,
 		Models: &host.modelsUI, Remote: remoteLocalUI{wait: &host.remoteWaitUI, dialog: &host.remoteDialogUI},
 	}
 }
@@ -300,3 +301,14 @@ func (host *meetingDemoHost) setMeetingLiveSpeakers(enabled bool) {
 func (host *meetingDemoHost) setVoiceMatching(enabled bool) {
 	host.record("setVoiceMatching %t", enabled)
 }
+
+func (host *meetingDemoHost) setSpeechAPI(on bool) { host.record("setSpeechAPI %t", on) }
+
+func (host *meetingDemoHost) setSpeechAPIPort(port float64) {
+	host.record("setSpeechAPIPort %.0f", port)
+}
+
+func (host *meetingDemoHost) copySpeechAPIAddress() { host.record("copySpeechAPIAddress") }
+func (host *meetingDemoHost) copySpeechAPIKey()     { host.record("copySpeechAPIKey") }
+func (host *meetingDemoHost) renewSpeechAPIKey()    { host.record("renewSpeechAPIKey") }
+func (host *meetingDemoHost) openSpeechAPIDocs()    { host.record("openSpeechAPIDocs") }

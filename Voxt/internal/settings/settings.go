@@ -45,6 +45,7 @@ type Settings struct {
 	History        History        `json:"history,omitzero"`   // history.go
 	Providers      Providers      `json:"providers,omitzero"` // providers.go
 	Tuning         Tuning         `json:"tuning,omitzero"`    // tuning.go
+	SpeechAPI      SpeechAPI      `json:"speechAPI,omitzero"` // speechapi.go
 }
 
 // General: languages and how the app stays around.

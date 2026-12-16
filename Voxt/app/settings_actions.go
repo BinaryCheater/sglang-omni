@@ -25,8 +25,19 @@ type settingsAppearanceActions interface {
 	setPaletteColor(color string) // "#0d9384"
 }
 
+// speechAPIActions: the Speech API section (speech_api.go).
+type speechAPIActions interface {
+	setSpeechAPI(on bool)
+	setSpeechAPIPort(port float64)
+	copySpeechAPIAddress()
+	copySpeechAPIKey()
+	renewSpeechAPIKey()
+	openSpeechAPIDocs()
+}
+
 type settingsPrivacyActions interface {
 	historyAccessActions
+	speechAPIActions
 	setSendWindow(on bool)
 	setSendClipboardImage(on bool)
 	setSendClipboardImageWithSelection(on bool)

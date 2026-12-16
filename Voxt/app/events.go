@@ -44,7 +44,8 @@ func (a *app) connectEvents() {
 				a.buildTrayMenu() // tray.go: Start or Stop
 			}
 		},
-		func(_, _ session.Snapshot) { a.overlaySync() }, // overlay.go
+		func(_, _ session.Snapshot) { a.overlaySync() },        // overlay.go
+		func(_, _ session.Snapshot) { a.syncSpeechPriority() }, // speech_api_controller.go: other apps wait
 		func(was, s session.Snapshot) {
 			if was.State.Live() && !s.State.Live() {
 				a.meetingAfterDictation() // meeting_detect.go: a meeting found, or asked for, during it

@@ -159,6 +159,7 @@ func (a *app) settingsChanged(old, new settings.Settings) {
 	}
 	a.historySettingsChanged(old, new) // history_settings_ops.go
 	a.syncHistoryAccess()              // history_access.go
+	a.syncSpeechAPI()                  // speech_api_controller.go
 	a.loadSettingsForm()
 }
 
@@ -182,6 +183,7 @@ func (a *app) loadSettingsForm() {
 	f.sendWindow, f.sendClipboard = s.Privacy.SendWindow, s.Privacy.SendClipboardImage
 	f.sendClipboardWithSelection = s.Privacy.SendClipboardImageWithSelection
 	a.histAccessUI.historyAccess, a.histAccessUI.historySelection = s.Privacy.HistoryAccess, s.Privacy.HistorySelection
+	a.speechAPIUI = speechAPILocalUI{on: s.SpeechAPI.On, port: float64(s.SpeechAPI.PortOrDefault())}
 	f.skipSilence = !s.Audio.VAD.Off
 	f.liveResult = s.Audio.LiveResult
 	f.cleanSound = !s.Audio.Clean.Off

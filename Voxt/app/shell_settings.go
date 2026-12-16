@@ -95,6 +95,7 @@ type settingsDialogLocalUI struct {
 	Router        *ui.Router
 	Form          *settingsForm
 	HistoryAccess *historyAccessLocalUI
+	SpeechAPI     *speechAPILocalUI
 	Storage       *settingsStorageLocalUI
 	Updates       *updatesLocalUI
 	Models        *modelsLocalUI
@@ -265,7 +266,7 @@ func settingsSection(c *ui.Context, r *ui.Route, state settingsDialogViewState, 
 				overlaySettings(c, *state.Overlay, actions, &local.Form.ovStyle)
 			}
 		case "privacy":
-			privacySettings(c, *state.Privacy, actions, &local.Form.settingsPrivacyLocalUI, local.HistoryAccess)
+			privacySettings(c, *state.Privacy, actions, &local.Form.settingsPrivacyLocalUI, local.HistoryAccess, local.SpeechAPI)
 		case "storage":
 			storageSettings(c, *state.Storage, actions, local.Storage)
 		case "experimental":

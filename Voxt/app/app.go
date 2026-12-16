@@ -42,6 +42,7 @@ import (
 //	historyAccessState history_access_controller.go  other programs reading the history
 //	transcribeSocketState transcribe_socket.go  `Voxt transcribe`'s socket
 //	dictionarySocketState dictionary_socket.go  `Voxt dictionary import`'s socket
+//	speechAPIState      speech_api_controller.go  the speech API for other apps
 //	meetingState        meeting_link.go meetings (dev builds)
 //	meetingOverlayState meeting_overlay_window.go the meeting floating window
 //	meetingsState       meetings_controller.go the Meetings page (dev builds)
@@ -97,6 +98,7 @@ type app struct {
 	transcribeSocketState
 	mainTranscript transcriptPreview // transcript_preview_controller.go
 	dictionarySocketState
+	speechAPIState
 	meetingState
 	meetingOverlayState
 	meetingsState
@@ -152,6 +154,7 @@ func (a *app) quit() {
 	a.setVoiceMatching(false)
 	a.closeTranscribeSocket()
 	a.closeDictionarySocket()
+	a.closeSpeechAPI() // speech_api_controller.go: before the models' servers
 	if a.stopLearning != nil {
 		a.stopLearning() // learn_link.go: no read goes to a helper that stopped
 	}

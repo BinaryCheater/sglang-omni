@@ -298,7 +298,7 @@ func (a *app) view(c *uiContext) {
 		a.transparencyDragging = false
 		settingsDialog(c, a.settingsDialogModel(now), a, settingsDialogLocalUI{
 			Open: &a.settingsOpen, Router: a.setRouter, Form: &a.settingsForm,
-			HistoryAccess: &a.histAccessUI, Storage: &a.storageState.settingsStorageLocalUI,
+			HistoryAccess: &a.histAccessUI, SpeechAPI: &a.speechAPIUI, Storage: &a.storageState.settingsStorageLocalUI,
 			Updates: &a.updUI, Models: &a.modelsLocalUI,
 			Remote: remoteLocalUI{wait: &a.llmWaitLocalUI, dialog: &a.provDlg.providerDialogLocalUI},
 		})

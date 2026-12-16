@@ -490,5 +490,21 @@
   "Downloading a model also downloads Nemotron 3 (%s), which tells the speakers apart.": "下载模型时会同时下载 Nemotron 3（%s），用来区分说话人。",
   "Downloading Nemotron 3, which tells the speakers apart (%s)…": "正在下载用来区分说话人的 Nemotron 3（%s）…",
   "Could not download Nemotron 3, which tells the speakers apart: %s": "无法下载用来区分说话人的 Nemotron 3：%s",
-  "Power-saving meeting mode can be changed once the current meeting ends.": "当前会议结束后才能切换省电会议模式。"
+  "Power-saving meeting mode can be changed once the current meeting ends.": "当前会议结束后才能切换省电会议模式。",
+  "Speech API": "语音识别 API",
+  "Let other apps use Voxt's speech recognition": "允许其他 App 使用 Voxt 的语音识别",
+  "Apps on this Mac that have the key can send Voxt audio and get its text. They use the speech models on this Mac, and they wait while you dictate or have a meeting. Voxt keeps neither their audio nor their text.": "这台 Mac 上持有密钥的 App 可以把音频发给 Voxt，取回文字。识别用的是本机的语音识别模型；你听写或开会时，它们要等。Voxt 不保留它们的音频和文字。",
+  "Turn on the speech API": "开启语音识别 API",
+  "Port": "端口",
+  "Only apps on this Mac can connect to it. If another app uses the port, choose another one.": "只有这台 Mac 上的 App 能连接。如果端口已被其他 App 占用，请换一个。",
+  "Port of the speech API": "语音识别 API 的端口",
+  "Copy the address": "复制地址",
+  "How to use the speech API": "语音识别 API 使用说明",
+  "Key": "密钥",
+  "Give it only to apps you trust. New key disconnects every app that uses the old one.": "只交给你信任的 App。换新密钥后，用旧密钥的 App 都会断开。",
+  "Copy the key": "复制密钥",
+  "New key": "换新密钥",
+  "Could not keep the key in the Keychain.": "无法把密钥存入钥匙串。",
+  "Another app uses port %s. Choose another one.": "端口 %s 已被其他 App 占用，请换一个。",
+  "Could not open port %s: %v": "无法打开端口 %s：%v"
 }

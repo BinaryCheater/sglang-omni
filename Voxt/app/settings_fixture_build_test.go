@@ -87,6 +87,8 @@ func settingsFixtureApplyInput(t *testing.T, a *app, input settingsFixtureInput)
 		}
 		a.histAccess.exe = input.historyAccess.Exe
 		a.histAccess.reads = input.historyAccess.Reads
+		a.prefs.SpeechAPI = input.speechAPI.Settings
+		a.speechAPI.listening, a.speechAPI.key, a.speechAPI.err = input.speechAPI.Listening, input.speechAPI.Key, input.speechAPI.Err
 	case "storage":
 		storage := input.storage
 		a.homeDir = storage.HomeDir

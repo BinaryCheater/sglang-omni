@@ -216,7 +216,8 @@ var catalogAreas = []string{
 // catalogAliases name a root file's area when its name prefix does not:
 // meetings is the meeting area, update the updates one, try the feature
 // area's try cards, tray the shell's, llm the remote (language models)
-// area's debug page and wait dialog, insights the share area's card of totals.
+// area's debug page and wait dialog, insights the share area's card of
+// totals, speech (the speech API) a section of Settings.
 var catalogAliases = map[string]string{
 	"meetings": "meeting",
 	"update":   "updates",
@@ -224,6 +225,7 @@ var catalogAliases = map[string]string{
 	"tray":     "shell",
 	"llm":      "remote",
 	"insights": "share",
+	"speech":   "settings",
 }
 
 // catalogFileOf names the zh-Hans catalog file (without .json) a key

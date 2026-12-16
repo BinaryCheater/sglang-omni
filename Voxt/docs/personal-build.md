@@ -12,7 +12,7 @@ scripts/personal-build.sh
 
 - **版本号**写成 `2.2.0-personal.日期.g提交号`，在 设置 → 关于 能看到。自用版没有更新源，不会被正式版覆盖。没有更新源的版本如果版本号像正式版，仍会每天查 GitHub 并提示下载（`checksReleases`，`app/updates_github.go`）；这个版本号让它也不查。要升级就重新编译。
 - **Omni 运行时**（语音识别）：自己编译要装 Metal 工具链。脚本改为找一个运行时源码和当前分支完全相同的官方版本（含测试版），下载它，检查官方签名后取出运行时，存在 `build/personal/`，下次直接用。2.2.0 里的运行时不能用：源码已经变了，还缺 `meeting_voice_encoder`。如果改过 `sglang_omni_mlx/native`，就没有相同的官方版本，需要先运行 `xcodebuild -downloadComponent MetalToolchain`，脚本会提示。
-- **提示音**从已安装的 Voxt 复制，不进仓库。
+- **提示音**从已安装的 Voxt 复制，编译结束后删掉，不进仓库。
 
 第一次编译会下载约 70 MB 的官方包，SwiftPM 还会完整克隆约 300 MB 的 FluidAudio，网络慢时可能很久；之后有缓存。
 

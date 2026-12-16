@@ -15,7 +15,8 @@
 #
 # It signs with VOXTNEW_SIGN_IDENTITY, else with the Mac's only Apple
 # Development certificate, else ad hoc (also with VOXTNEW_SIGN_IDENTITY=-).
-# mygo.json and the helper's Info.plist are put back at the end.
+# At the end mygo.json and the helper's Info.plist are put back, and the
+# sounds it copied are removed.
 set -euo pipefail
 
 case "${1:-}" in
@@ -90,20 +91,22 @@ else
   fi
 fi
 
-if [[ ! -f resources/sounds/catalog.json && -f /Applications/Voxt.app/Contents/Resources/sounds/catalog.json ]]; then
-  cp -R /Applications/Voxt.app/Contents/Resources/sounds resources/sounds
-fi
-
 plist=helper/Support/Info.plist
-saved="$(mktemp -d)"
+saved="$(mktemp -d)" copied_sounds=0
 cp mygo.json "$saved/mygo.json"
 cp "$plist" "$saved/Info.plist"
 restore() {
   cp "$saved/mygo.json" mygo.json
   cp "$saved/Info.plist" "$plist"
   rm -rf "$saved"
+  # Left here, the Go tests would play them.
+  if ((copied_sounds)); then rm -rf resources/sounds; fi
 }
 trap restore EXIT
+if [[ ! -e resources/sounds && -f /Applications/Voxt.app/Contents/Resources/sounds/catalog.json ]]; then
+  copied_sounds=1
+  cp -R /Applications/Voxt.app/Contents/Resources/sounds resources/sounds
+fi
 version="$(jq -r .version mygo.json)-personal.$(date +%Y%m%d).g$(git rev-parse --short=9 HEAD)"
 jq --arg v "$version" '.version = $v' "$saved/mygo.json" >mygo.json
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist"

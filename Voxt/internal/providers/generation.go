@@ -71,6 +71,8 @@ func Capabilities(id, model string) GenCaps {
 	case "omlx", "lmstudio":
 		c.TopK, c.MinP, c.Seed, c.Penalties, c.Logprobs, c.ResponseFormat = true, true, true, true, true, true
 		c.JSONSchema, c.IncludeUsage = id == "omlx", id == "omlx"
+		c.ThinkModes = []string{llm.ThinkDefault, llm.ThinkOff, llm.ThinkEffort} // neither has a plain on
+		c.Efforts = []string{"low", "medium", "high"}
 	case "deepseek":
 		toggle, effort, c.Logprobs, c.ResponseFormat = true, true, true, true
 		c.Efforts = []string{"none", "low", "high", "max"}

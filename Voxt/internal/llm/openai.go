@@ -236,7 +236,8 @@ relax:
 			streamUsage = false
 		case (sent["temperature"] != nil || sent["top_p"] != nil) && (strings.Contains(detail, "temperature") || strings.Contains(detail, "top_p")):
 			sampling = false
-		case effort && strings.Contains(detail, "reasoning_effort"):
+		case effort && (strings.Contains(detail, "reasoning_effort") || sent["reasoning_effort"] != nil && strings.Contains(detail, "thinking")):
+			// Ollama names the model, not the field: "gemma3" does not support thinking.
 			effort = false
 		case extra && o.mentionsExtra(detail):
 			extra = false

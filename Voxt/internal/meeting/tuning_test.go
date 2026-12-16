@@ -78,6 +78,46 @@ func TestCorrectionUntuned(t *testing.T) {
 	}
 }
 
+// TestCorrectionOnLocalLLM: a model on this Mac corrects without thinking
+// and in larger parts by default; a remote one keeps its values, and what
+// the user set wins for both.
+func TestCorrectionOnLocalLLM(t *testing.T) {
+	var segs []store.MeetingSegment
+	for i := range 8 {
+		segs = append(segs, store.MeetingSegment{Idx: i, Source: store.SegmentMic, Text: fmt.Sprintf("Box %d%s", i, strings.Repeat(" ships", 98))}) // 100 words
+	}
+	for _, c := range []struct {
+		name     string
+		local    bool
+		thinking string
+		words    int
+		requests int
+		effort   string
+	}{
+		{"remote", false, "", 0, 3, "low"},
+		{"on this Mac", true, "", 0, 2, "none"},
+		{"on this Mac, set by the user", true, "high", 200, 4, "high"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			m, _, chat := correctFixture(t, segs...)
+			m.cfg.LLMIsLocal = func(string) bool { return c.local }
+			m.cfg.Tuning = func() settings.MeetingTuning { return settings.MeetingTuning{CorrectThinking: c.thinking} }
+			m.cfg.Clean = func() settings.CleanTuning { return settings.CleanTuning{PartWords: c.words} }
+			if err := m.CorrectTranscript(context.Background(), "m"); err != nil {
+				t.Fatal(err)
+			}
+			if len(chat.reqs) != c.requests {
+				t.Errorf("%d requests, want %d", len(chat.reqs), c.requests)
+			}
+			for _, req := range chat.reqs {
+				if req.Thinking == nil || req.Thinking.Effort != c.effort || !req.Thinking.Cap {
+					t.Errorf("thinking %+v, want %s as a cap", req.Thinking, c.effort)
+				}
+			}
+		})
+	}
+}
+
 // emptyOnceChat answers its first request with nothing, then as
 // fixingChat does.
 type emptyOnceChat struct {

@@ -105,6 +105,11 @@ func TestGenerationThinking(t *testing.T) {
 		{"gemini", "gemini-2.5-flash", Thinking{}, map[string]string{"reasoning_effort": `"none"`}},
 		{"gemini", "gemini-2.5-flash", Thinking{Mode: ThinkBudget, Budget: 800}, map[string]string{"reasoning_effort": "", "extra_body": `{"google":{"thinking_config":{"thinking_budget":800}}}`}},
 		{"ollama", "qwen3", Thinking{Mode: ThinkOff}, map[string]string{"reasoning_effort": `"none"`}},
+		{"lmstudio", "gemma", Thinking{}, map[string]string{"reasoning_effort": ""}},
+		{"lmstudio", "gemma", Thinking{Mode: ThinkOff}, map[string]string{"reasoning_effort": `"none"`}},
+		{"lmstudio", "gemma", Thinking{Mode: ThinkEffort, Effort: "low"}, map[string]string{"reasoning_effort": `"low"`}},
+		{"omlx", "qwen", Thinking{}, map[string]string{"reasoning_effort": ""}},
+		{"omlx", "qwen", Thinking{Mode: ThinkOff}, map[string]string{"reasoning_effort": `"none"`}},
 	} {
 		b := bodyFor(t, c.id, c.model, Generation{Thinking: c.t}, Request{Messages: msgs("hi")})
 		for k, w := range c.want {

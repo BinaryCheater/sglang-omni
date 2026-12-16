@@ -24,8 +24,8 @@ func TestCapabilities(t *testing.T) {
 		{"ollama", "", []string{"", "off", "on", "effort"}, []string{"low", "medium", "high"}, func(c GenCaps) bool {
 			return c.KeepAlive && c.JSONSchema && c.MinP && c.Seed && c.Penalties
 		}},
-		{"omlx", "", nil, nil, func(c GenCaps) bool { return c.IncludeUsage && c.JSONSchema && c.TopK }},
-		{"lmstudio", "", nil, nil, func(c GenCaps) bool { return !c.IncludeUsage && !c.JSONSchema && c.TopK }},
+		{"omlx", "", []string{"", "off", "effort"}, []string{"low", "medium", "high"}, func(c GenCaps) bool { return c.IncludeUsage && c.JSONSchema && c.TopK }},
+		{"lmstudio", "", []string{"", "off", "effort"}, []string{"low", "medium", "high"}, func(c GenCaps) bool { return !c.IncludeUsage && !c.JSONSchema && c.TopK }},
 		{"deepseek", "", []string{"", "off", "on", "effort"}, []string{"none", "low", "high", "max"}, nil},
 		{"dashscope", "", []string{"", "off", "on", "effort", "budget"}, effortsOpenAI, func(c GenCaps) bool { return c.Penalties }},
 		{"moonshot", "", []string{"", "effort", "budget"}, effortsOpenAI, nil},

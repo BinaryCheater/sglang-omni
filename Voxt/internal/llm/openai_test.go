@@ -499,6 +499,24 @@ func TestOpenAIRelaxReasoningEffort(t *testing.T) {
 	}
 }
 
+// TestOpenAIRelaxThinkingRefused: Ollama refuses an effort for a model
+// without thinking in words that do not name the field; the request goes
+// out again without it.
+func TestOpenAIRelaxThinkingRefused(t *testing.T) {
+	f := newFakeServer(t,
+		jsonReply(400, map[string]any{"error": map[string]any{"message": `"gemma3" does not support thinking`}}),
+		jsonReply(200, oaText("done")),
+	)
+	c := NewOpenAI(presetAt(t, "ollama", f.srv.URL), "", f.srv.Client())
+	resp, err := c.Chat(context.Background(), Request{Messages: msgs("hi"), Thinking: &Thinking{Mode: ThinkEffort, Effort: "medium"}})
+	if err != nil || resp.Text != "done" {
+		t.Fatalf("%v %+v", err, resp)
+	}
+	if rs := f.requests(); len(rs) != 2 || rs[0].Body["reasoning_effort"] != "medium" || rs[1].Body["reasoning_effort"] != nil {
+		t.Fatalf("requests %+v", rs)
+	}
+}
+
 // TestOpenAIEffortOff: a preset that turns thinking off without
 // reasoning_effort (DeepSeek's thinking disabled) reports "off", not an
 // empty effort that reads as the model's default.

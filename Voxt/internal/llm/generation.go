@@ -291,7 +291,7 @@ func applyThinking(b map[string]any, id, model string, t Thinking) {
 		case ThinkBudget:
 			b["extra_body"] = map[string]any{"google": map[string]any{"thinking_config": map[string]any{"thinking_budget": t.Budget}}}
 		}
-	case "ollama":
+	case "ollama", "lmstudio", "omlx": // "none" is their off switch; a model that only knows on and off thinks at any other effort
 		switch t.Mode {
 		case ThinkOff:
 			b["reasoning_effort"] = "none"

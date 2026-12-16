@@ -392,8 +392,12 @@ func (r *run) salvage(st asr.Stream) string {
 
 // vadParams are the local voice activity detection's parameters, and
 // false when the settings turn it off (settings.VAD).
-func (r *run) vadParams() (vad.Params, bool) {
-	v := r.settings.Audio.VAD
+func (r *run) vadParams() (vad.Params, bool) { return VADParams(r.settings.Audio) }
+
+// VADParams are a's voice activity detection, also for audio that is not
+// a session's (the speech API's); false when it is off.
+func VADParams(a settings.Audio) (vad.Params, bool) {
+	v := a.VAD
 	if v.Off {
 		return vad.Params{}, false
 	}
@@ -406,8 +410,11 @@ func (r *run) vadParams() (vad.Params, bool) {
 
 // dspParams are the sound processing's parameters (settings.Clean), and
 // false when the settings turn it off.
-func (r *run) dspParams() (dsp.Params, bool) {
-	c := r.settings.Audio.Clean
+func (r *run) dspParams() (dsp.Params, bool) { return SoundParams(r.settings.Audio) }
+
+// SoundParams are a's sound processing, as VADParams.
+func SoundParams(a settings.Audio) (dsp.Params, bool) {
+	c := a.Clean
 	if c.Off || c.HighPassOff && c.LevelOff {
 		return dsp.Params{}, false
 	}

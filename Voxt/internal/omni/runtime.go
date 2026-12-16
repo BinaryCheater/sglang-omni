@@ -387,7 +387,9 @@ func (rt *Runtime) forget(s *server) {
 
 // Warm starts spec's server for dir (with the draft in draft, "" none) in
 // the background, so that a first use does not wait for the model's load
-// (a session starting). It is stopped again when idle.
+// (a session starting). It is stopped again when idle. It is the user's
+// (another app's use of the speech models ends), but nobody waits for it
+// to load: the dictation it is for has a use of its own.
 func (rt *Runtime) Warm(spec Spec, dir, draft string) {
 	// Bind before returning so Unload can retire even a queued warm-up.
 	// Only an actual request may restart a retired server.
@@ -397,13 +399,12 @@ func (rt *Runtime) Warm(spec Spec, dir, draft string) {
 		return
 	}
 	s, err := rt.serverFor(context.Background(), spec, dir, draft)
+	end()
 	if err != nil {
-		end()
 		rt.logf("warning", "warming %s: %v", spec.ID, err)
 		return
 	}
 	go func() {
-		defer end()
 		ctx, cancel := context.WithTimeout(context.Background(), rt.cfg.StartTimeout+time.Second)
 		defer cancel()
 		l, err := s.acquire(ctx)

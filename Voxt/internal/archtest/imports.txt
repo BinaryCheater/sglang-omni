@@ -129,3 +129,8 @@ local speaker
 meeting speaker
 providers speaker
 speakerrt speaker
+speechapi asr
+speechapi dsp
+speechapi fileasr
+speechapi lang
+speechapi vad

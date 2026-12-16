@@ -124,6 +124,8 @@ Paths are JSON paths in the document; "Default" is a fresh install's value. Type
 | `privacy.sendClipboardImageWithSelection` | bool | `false` | off so an image you copied earlier cannot take over a text rewrite | Text and a copied image together |
 | `privacy.historyAccess` | bool | `false` | | Let programs on this Mac read the history ([history-access.md](history-access.md)) |
 | `privacy.historySelection` | bool | `false` | | Also include the text you selected |
+| `speechAPI.on` | bool | `false` | | Let other apps use speech recognition ([speech-api.md](speech-api.md)). Its key is in the Keychain, account `api.speech` |
+| `speechAPI.port` | integer | `0` | the port on 127.0.0.1, `1024` to `65535`; `0` is `18650` | Port |
 
 ### History (History → History settings)
 

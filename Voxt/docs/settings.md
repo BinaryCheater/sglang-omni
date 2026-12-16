@@ -9,7 +9,7 @@ Every setting on Voxt's pages is stored as data on this Mac. This page lists eve
 | The settings (everything in the tables below) | One JSON document in the database: table `documents`, row `key = 'settings:app'`, column `doc` |
 | App enhancement groups | The same table, row `key = 'appctx:rules'` (not covered here) |
 | Dictionary terms | The table `dictionary_terms`, one set per profile in `dictionary_profiles` (use the Dictionary page's Import and Export) |
-| API keys and the ChatGPT sign-in | The login Keychain, service `VoxtNew`, accounts `llm.<id>` and `asr.<id>` (`llm.codex` is the ChatGPT sign-in). Never in the settings |
+| API keys and the ChatGPT sign-in | The login Keychain, service `VoxtNew`, accounts `llm.<id>` and `asr.<id>` (`llm.codex` is the ChatGPT sign-in), and `api.speech` for the speech API. Never in the settings |
 | Interface language, download proxy and Hub endpoints, model folder, while Voxt follows the values it shares with other apps | `~/Library/Application Support/ActNow/settings.json` (or `$ACTNOW_FAMILY_DIR/settings.json`), see [Shared with other apps](#shared-with-other-apps) |
 
 The database is `voxtnew.db` in the data folder, by default `~/Library/Application Support/VoxtNew/`. If the data folder was moved in Settings → Storage, `location.json` in that default folder names the folder in use in its `"dir"` field.

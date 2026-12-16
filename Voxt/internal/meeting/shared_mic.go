@@ -25,9 +25,9 @@ type sharedMic struct {
 	samples int           // of speech: the labelling's weight in the progress
 }
 
-// quietSystem is the most speech the system track may seem to have beside a
-// shared microphone, as a part of the microphone's: Silero takes some
-// notification sounds for speech. Any text there still rules it out.
+// quietSystem: with speech in more than a tenth of the meeting on the system
+// track, it is a call, and the microphone is not scanned again. Below that
+// the track's text decides: Silero takes some notification sounds for speech.
 const quietSystem = 10
 
 // findSharedMic says whether the microphone may hold several people: it
@@ -48,7 +48,7 @@ func findSharedMic(ctx context.Context, cfg Config, dir string, live *livePieces
 		}
 		mic = whole
 	}
-	if len(mic.speech) == 0 || system != nil && system.samples*quietSystem > mic.samples {
+	if len(mic.speech) == 0 {
 		return nil, nil
 	}
 	return &sharedMic{speech: mic.speech, samples: mic.samples}, nil

@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,8 +63,8 @@
     <link rel="prev" title="RL Admin Control" href="rl_admin_control.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
-    <meta name="docbuild:last-update" content="Dec 15, 2026"/>
+  <meta name="docsearch:version" content="0.3.0" />
+    <meta name="docbuild:last-update" content="Dec 16, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -251,6 +251,10 @@
 <li class="toctree-l2"><a class="reference internal" href="../cookbook/arkasr.html">ARK-ASR-3B</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../cookbook/companies/bilibili.html">Bilibili</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cookbook/gpt_sovits.html">GPT-SoVITS</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../cookbook/companies/boson_ai.html">Boson AI</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cookbook/higgs_tts.html">Higgs TTS</a></li>
 </ul>
@@ -338,6 +342,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../cookbook/companies/soul_ai_lab.html">Soul AI Lab</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../cookbook/flashhead.html">FlashHead</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cookbook/liveact.html">SoulX-LiveAct</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../cookbook/companies/tencent.html">Tencent</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -630,7 +635,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pr-approval">PR approval</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pr-approval">PR approval</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#authorization-label-rename">Authorization label rename</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#automatic-ci-labels">Automatic CI labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-labels">Choosing labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
@@ -647,6 +655,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-workflows">Hardware workflows</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpu-ci">CPU CI</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#xpu-ci">XPU CI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#npu-ci">NPU CI</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mac-ci">Mac CI</a></li>
 </ul>
 </li>
@@ -667,23 +676,27 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="ci-workflows-and-labels">
 <h1>CI Workflows and Labels<a class="headerlink" href="#ci-workflows-and-labels" title="Link to this heading">#</a></h1>
-<p>SGLang-Omni CI has two parts. A few fast checks run on GitHub-hosted runners for every pull request, though one that changes only the MLX path runs just Lint among them. Maintainers select additional checks with CI labels. These include H100, Intel CPU, Intel GPU, Mac and Mac Metal jobs.</p>
-<p><strong>A fork pull request needs both stage selection and maintainer CI approval before self-hosted tests run.</strong> A maintainer uses <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> once for the PR, or <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">unit-test</span></code> to approve it and select tests together. These commands add <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code>, which authorizes the PR and its future commits until removed. <code class="docutils literal notranslate"><span class="pre">/approve-ci</span> <span class="pre">&lt;sha&gt;</span></code> also checks that the current head matches the supplied SHA prefix; the resulting approval still covers future commits. Draft pull requests remain blocked.</p>
+<p>SGLang-Omni CI has two parts. A few fast checks run on GitHub-hosted runners for every pull request, though one that changes only the MLX path runs just Lint among them. Maintainers select additional checks with CI labels. These include H100, Intel CPU, Intel GPU, Ascend A2, Mac and Mac Metal jobs.</p>
+<p><strong>A fork pull request needs both stage selection and maintainer CI approval before self-hosted tests run.</strong> A maintainer uses <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> once for the PR, or <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">unit-test</span></code> to approve it and select tests together. These commands add <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code>, which authorizes the PR and its future commits until removed. <code class="docutils literal notranslate"><span class="pre">/approve-ci</span> <span class="pre">&lt;sha&gt;</span></code> also checks that the current head matches the supplied SHA prefix; the resulting approval still covers future commits. Draft pull requests remain blocked.</p>
 <p>Two kinds of labels combine: a stage label runs a part of the self-hosted CI, and a model label picks the model it runs on. An ASR, TTS or Omni model label alone also runs the jobs that test its model. <code class="docutils literal notranslate"><span class="pre">.github/scripts/resolve_ci_labels.py</span></code> implements the <a class="reference internal" href="#label-rules"><span class="std std-ref">label rules</span></a>, and every self-hosted workflow resolves its labels through that script.</p>
 <section id="pr-approval">
 <h2>PR approval<a class="headerlink" href="#pr-approval" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> controls authorization for Omni CI, CPU CI, XPU CI, Mac CI and Mac Metal CI. The <code class="docutils literal notranslate"><span class="pre">run-*</span></code> stage and model labels only select tests and never grant approval. The approval label must come from a maintainer with write, maintain or admin access, an approver granted <code class="docutils literal notranslate"><span class="pre">can_approve_ci</span></code> in <code class="docutils literal notranslate"><span class="pre">.github/CI_PERMISSIONS.json</span></code>, or the trusted slash-command workflow. A label applied by a triage-only collaborator—including one delegated only <code class="docutils literal notranslate"><span class="pre">can_tag_run_ci_label</span></code> for test selection—is rejected unless that account also has <code class="docutils literal notranslate"><span class="pre">can_approve_ci</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> controls authorization for Omni CI, CPU CI, XPU CI, NPU CI, Mac CI and Mac Metal CI. The <code class="docutils literal notranslate"><span class="pre">run-*</span></code> stage and model labels only select tests and never grant approval. The approval label must come from a maintainer with write, maintain or admin access, an approver granted <code class="docutils literal notranslate"><span class="pre">can_approve_ci</span></code> in <code class="docutils literal notranslate"><span class="pre">.github/CI_PERMISSIONS.json</span></code>, or the trusted slash-command workflow. A label applied by a triage-only collaborator—including one delegated only <code class="docutils literal notranslate"><span class="pre">can_tag_run_ci_label</span></code> for test selection—is rejected unless that account also has <code class="docutils literal notranslate"><span class="pre">can_approve_ci</span></code>.</p>
 <p>Repository variable <code class="docutils literal notranslate"><span class="pre">CI_APPROVAL_MODE</span></code> selects how commits on a fork pull request are gated:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">pr</span></code> (default when <code class="docutils literal notranslate"><span class="pre">CI_APPROVAL_MODE</span></code> is unset): an authorized <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> label on the open PR’s current head authorizes the PR and future pushes until the label is removed. Setting <code class="docutils literal notranslate"><span class="pre">SECBOT_SHADOW=true</span></code> runs <code class="docutils literal notranslate"><span class="pre">.github/workflows/_secbot-gate.yml</span></code> in non-blocking shadow mode for observation.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">commit</span></code> (also used as fail-closed fallback if <code class="docutils literal notranslate"><span class="pre">CI_APPROVAL_MODE</span></code> has an unknown non-empty value): requires both the authorized <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> label on the open PR (human per-PR grant) and a passing per-commit check from <code class="docutils literal notranslate"><span class="pre">.github/workflows/_secbot-gate.yml</span></code> bound to the live <code class="docutils literal notranslate"><span class="pre">(repo,</span> <span class="pre">PR,</span> <span class="pre">base_sha,</span> <span class="pre">head_sha)</span></code>. Ordinary <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> only grants the <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> label and never bypasses the commit gate; only explicit <code class="docutils literal notranslate"><span class="pre">/approve-ci</span> <span class="pre">&lt;sha&gt;</span> <span class="pre">--force</span></code> posts a human override (<code class="docutils literal notranslate"><span class="pre">ci/run-ci-approved/pr-&lt;num&gt;/&lt;base_sha&gt;</span></code>) bound strictly to <code class="docutils literal notranslate"><span class="pre">(repo,</span> <span class="pre">PR,</span> <span class="pre">base_sha,</span> <span class="pre">head_sha)</span></code>. When the commit gate blocks a commit, <code class="docutils literal notranslate"><span class="pre">_secbot-gate.yml</span></code> posts one deduplicated override hint comment on the PR.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pr</span></code> (default when <code class="docutils literal notranslate"><span class="pre">CI_APPROVAL_MODE</span></code> is unset): an authorized <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> label on the open PR’s current head authorizes the PR and future pushes until the label is removed. Setting <code class="docutils literal notranslate"><span class="pre">SECBOT_SHADOW=true</span></code> runs <code class="docutils literal notranslate"><span class="pre">.github/workflows/_secbot-gate.yml</span></code> in non-blocking shadow mode for observation.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">commit</span></code> (also used as fail-closed fallback if <code class="docutils literal notranslate"><span class="pre">CI_APPROVAL_MODE</span></code> has an unknown non-empty value): requires both the authorized <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> label on the open PR (human per-PR grant) and a passing per-commit check from <code class="docutils literal notranslate"><span class="pre">.github/workflows/_secbot-gate.yml</span></code> bound to the live <code class="docutils literal notranslate"><span class="pre">(repo,</span> <span class="pre">PR,</span> <span class="pre">base_sha,</span> <span class="pre">head_sha)</span></code>. Ordinary <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> only grants the <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> label and never bypasses the commit gate; only explicit <code class="docutils literal notranslate"><span class="pre">/approve-ci</span> <span class="pre">&lt;sha&gt;</span> <span class="pre">--force</span></code> posts a human override (<code class="docutils literal notranslate"><span class="pre">ci/run-ci-approved/pr-&lt;num&gt;/&lt;base_sha&gt;</span></code>) bound strictly to <code class="docutils literal notranslate"><span class="pre">(repo,</span> <span class="pre">PR,</span> <span class="pre">base_sha,</span> <span class="pre">head_sha)</span></code>. When the commit gate blocks a commit, <code class="docutils literal notranslate"><span class="pre">_secbot-gate.yml</span></code> posts one deduplicated override hint comment on the PR.</p></li>
 </ul>
-<p>Removing <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> revokes authorization and cancels the five protected workflows for that PR. <code class="docutils literal notranslate"><span class="pre">/rerun-failed-ci</span></code> refuses their reruns without authorization; authorized reruns restart the whole workflow so preflight checks approval again. Other workflows retain their existing failed-job rerun behavior. Same-repository PRs from authorized authors and manual workflow dispatches retain their existing automatic approval.</p>
+<p>Removing <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> revokes authorization and cancels the protected workflows for that PR. <code class="docutils literal notranslate"><span class="pre">/rerun-failed-ci</span></code> refuses their reruns without authorization; authorized reruns restart the whole workflow so preflight checks approval again. Other workflows retain their existing failed-job rerun behavior. Same-repository PRs from authorized authors and manual workflow dispatches retain their existing automatic approval.</p>
+<section id="authorization-label-rename">
+<h3>Authorization label rename<a class="headerlink" href="#authorization-label-rename" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> is retired in favor of <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code>. The old label alone grants nothing, and the gates resolve only the new label; there is no fallback and no live migration. Do not rename the old repository label in place. Let in-flight runs drain first, because runs started before the rollout may still use the old workflow definition, then retire the old label from the repository. Reauthorize each affected fork pull request once on a fresh run with <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> or <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">&lt;targets&gt;</span></code>; the resulting new label covers that PR and its future commits as usual.</p>
+</section>
 </section>
 <section id="automatic-ci-labels">
 <h2>Automatic CI labels<a class="headerlink" href="#automatic-ci-labels" title="Link to this heading">#</a></h2>
 <p>The PR labeler automatically applies classification labels such as <code class="docutils literal notranslate"><span class="pre">bug</span></code>, <code class="docutils literal notranslate"><span class="pre">enhancement</span></code>, <code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">support</span></code> and <code class="docutils literal notranslate"><span class="pre">documentation</span></code> for all authors. Maintainers choose every <code class="docutils literal notranslate"><span class="pre">run-*</span></code> label manually, including <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code>. The labeler clears <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code> only on a push to a PR already labeled <code class="docutils literal notranslate"><span class="pre">documentation</span></code> when the complete file list includes a path outside <code class="docutils literal notranslate"><span class="pre">docs/</span></code>, the root <code class="docutils literal notranslate"><span class="pre">README.md</span></code> and <code class="docutils literal notranslate"><span class="pre">CONTRIBUTING.md</span></code>. Both paths of a rename count.</p>
-<p>On an open, non-draft PR, the suggestion bot maintains one comment with exact label names and reasons. Review the changed files and select the relevant labels from the PR sidebar. A recommendation never grants <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code>. When CI approval is already in place, adding a label can start the corresponding jobs.</p>
+<p>On an open, non-draft PR, the suggestion bot maintains one comment with exact label names and reasons. Review the changed files and select the relevant labels from the PR sidebar. A recommendation never grants <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code>. When CI approval is already in place, adding a label can start the corresponding jobs.</p>
 </section>
 <section id="choosing-labels">
 <h2>Choosing labels<a class="headerlink" href="#choosing-labels" title="Link to this heading">#</a></h2>
@@ -720,15 +733,19 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">run-intel-cpu-ci</span></code> or <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code></p></td>
 <td><p>PR Test and that workflow’s tests, when its paths match</p></td>
 </tr>
-<tr class="row-even"><td><p>The MLX path or the Voxt app</p></td>
+<tr class="row-even"><td><p>The Ascend NPU path</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run-npu-ci</span></code></p></td>
+<td><p>PR Test and the Qwen3-TTS and Qwen3-ASR jobs when the NPU paths match</p></td>
+</tr>
+<tr class="row-odd"><td><p>The MLX path or the Voxt app</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code></p></td>
 <td><p>Mac CI without PR Test</p></td>
 </tr>
-<tr class="row-odd"><td><p>Real-model validation of native MLX changes</p></td>
+<tr class="row-even"><td><p>Real-model validation of native MLX changes</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code></p></td>
 <td><p>Mac Metal CI on a self-hosted Apple GPU without PR Test</p></td>
 </tr>
-<tr class="row-even"><td><p>Nothing that needs self-hosted CI</p></td>
+<tr class="row-odd"><td><p>Nothing that needs self-hosted CI</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code></p></td>
 <td><p>No self-hosted job. The gates succeed.</p></td>
 </tr>
@@ -765,7 +782,7 @@
 <tr class="row-odd"><td><p>Docs Preview</p></td>
 <td><p>GitHub-hosted</p></td>
 <td><p>Deploys the Docs Check build to <code class="docutils literal notranslate"><span class="pre">https://sgl-project.github.io/sglang-omni/pr-preview/pr-&lt;number&gt;/</span></code> and comments on the pull request with the link and, for each changed page, the base and the pull request rendered side by side with the changed blocks highlighted; the run summary repeats the links; removes the preview when the pull request closes or stops qualifying</p></td>
-<td><p>A successful Docs Check run that changed <code class="docutils literal notranslate"><span class="pre">docs/</span></code> on a pull request that carries <code class="docutils literal notranslate"><span class="pre">documentation</span></code> and comes from a repository owner, member or collaborator, or that carries an authorized <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> label; or <code class="docutils literal notranslate"><span class="pre">/preview-docs</span></code> from a maintainer</p></td>
+<td><p>A successful Docs Check run that changed <code class="docutils literal notranslate"><span class="pre">docs/</span></code> on a pull request that carries <code class="docutils literal notranslate"><span class="pre">documentation</span></code> and comes from a repository owner, member or collaborator, or that carries an authorized <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> label; or <code class="docutils literal notranslate"><span class="pre">/preview-docs</span></code> from a maintainer</p></td>
 </tr>
 <tr class="row-even"><td><p>Playground Test</p></td>
 <td><p>GitHub-hosted</p></td>
@@ -822,12 +839,17 @@
 <td><p>Intel GPU device layer tests</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Mac CI</p></td>
+<tr class="row-odd"><td><p>NPU CI</p></td>
+<td><p>Ascend A2 (<code class="docutils literal notranslate"><span class="pre">linux-aarch64-a2-sglang-omni-fed-2</span></code>)</p></td>
+<td><p>Qwen3-TTS CustomVoice and Qwen3-ASR serving tests</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">run-npu-ci</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Mac CI</p></td>
 <td><p>MLX VM and GitHub macOS</p></td>
 <td><p>MLX native runtime build and protocol, the Voxt helper’s Swift tests and headless end-to-end tests</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Mac Metal CI</p></td>
+<tr class="row-odd"><td><p>Mac Metal CI</p></td>
 <td><p>Self-hosted Apple Silicon</p></td>
 <td><p>Native MLX real-model API and accuracy tests</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code></p></td>
@@ -1165,6 +1187,11 @@
 <p>The stage label is <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code>.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code>, a model label also runs that model’s tests on the Intel GPU when <code class="docutils literal notranslate"><span class="pre">XPU_TEST_PATH_BY_MODEL_LABEL</span></code> in <code class="docutils literal notranslate"><span class="pre">.github/scripts/resolve_ci_labels.py</span></code> lists it. <code class="docutils literal notranslate"><span class="pre">run-qwen3-asr-1.7b</span></code> runs <code class="docutils literal notranslate"><span class="pre">tests/unit_test/qwen3_asr/</span></code>, so <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">intel-xpu</span> <span class="pre">qwen3-asr</span></code> tests Qwen3-ASR on H100 with SeedTTS ASR and on the Intel GPU with its unit tests. A model label without <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code> runs only its H100 jobs. A new entry also belongs in the workflow’s <code class="docutils literal notranslate"><span class="pre">xpu</span></code> filter, or a pull request that changes only that model’s tests skips XPU CI.</p>
 </section>
+<section id="npu-ci">
+<h3>NPU CI<a class="headerlink" href="#npu-ci" title="Link to this heading">#</a></h3>
+<p>On Ascend A2, Qwen3-TTS CustomVoice generates the full English SeedTTS split in both streaming and non-streaming modes. Qwen3-ASR transcribes the full English and Chinese splits and checks the error rates.</p>
+<p>The stage label is <code class="docutils literal notranslate"><span class="pre">run-npu-ci</span></code>. It selects both jobs for PRs that touch NPU CI paths. Both jobs also run nightly.</p>
+</section>
 <section id="mac-ci">
 <h3>Mac CI<a class="headerlink" href="#mac-ci" title="Link to this heading">#</a></h3>
 <p>Mac CI runs the native runtime job on the MLX VM and the Voxt helper job on GitHub macOS. The native runtime job builds the MLX runtime and a stub server, then tests the protocol every native server shares on the stub server, each server’s startup checks, and that the installed runtime links only the system and itself. The Voxt helper tests job builds the helper once, runs its Swift tests, and runs six headless end-to-end tests: the helper’s read-only, icon and file-input checks, both text-fit checks, and a session over fake local models. For real-model API and accuracy checks, maintainers can select <code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code> separately. The workflow starts when the pull request touches <code class="docutils literal notranslate"><span class="pre">sglang_omni_mlx/</span></code>, <code class="docutils literal notranslate"><span class="pre">Voxt/</span></code>, <code class="docutils literal notranslate"><span class="pre">.github/workflows/mac-ci.yaml</span></code> or <code class="docutils literal notranslate"><span class="pre">.github/workflows/voxt*.yaml</span></code>; otherwise it does not appear on the pull request at all. Unlike the other hardware gates, its gate fails without a CI label, because Omni CI does not start on an MLX-only pull request. On a pull request, the native runtime job runs only when <code class="docutils literal notranslate"><span class="pre">sglang_omni_mlx/</span></code> changes, while the Voxt helper tests job runs for any non-Markdown change under <code class="docutils literal notranslate"><span class="pre">Voxt/</span></code>; a change to the workflow itself runs both, and Voxt Nightly always runs both. A pull request that changes only Voxt documentation runs neither job and passes the gate without a label.</p>
@@ -1175,8 +1202,8 @@
 <h2>Label rules<a class="headerlink" href="#label-rules" title="Link to this heading">#</a></h2>
 <ol class="arabic simple">
 <li><p>A stage runs only when its stage label is on the pull request. The ASR, TTS and Omni jobs also run with a label for the model they test.</p></li>
-<li><p>No label selects every stage. For a change that really needs all of CI, add <code class="docutils literal notranslate"><span class="pre">run-asr-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-mps-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-omni-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-native-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-turn-based-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-cascaded-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-intel-cpu-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> and <code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code>, subject to the path filters for each workflow.</p></li>
-<li><p>Self-hosted CI needs a stage label, a model label or <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code>. Without one, the Omni CI gate fails with <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">CI</span> <span class="pre">label</span> <span class="pre">found</span></code>, and so does the Mac CI gate when Mac CI starts; CPU CI and XPU CI skip their tests without failing. An MLX-only pull request does not start Omni CI, so only the Mac CI gate fails.</p></li>
+<li><p>No label selects every stage. For a change that really needs all of CI, add <code class="docutils literal notranslate"><span class="pre">run-asr-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-mps-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-omni-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-native-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-turn-based-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-cascaded-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">run-intel-cpu-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-intel-xpu-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-npu-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> and <code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code>, subject to the path filters for each workflow.</p></li>
+<li><p>Self-hosted CI needs a stage label, a model label or <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code>. Without one, the Omni CI gate fails with <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">CI</span> <span class="pre">label</span> <span class="pre">found</span></code>, and so does the Mac CI gate when Mac CI starts; CPU CI, XPU CI and NPU CI skip their tests without failing. An MLX-only pull request does not start Omni CI, so only the Mac CI gate fails.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code> satisfies the gates and runs no self-hosted job. It does not turn off a stage label that is also present.</p></li>
 <li><p>Any stage label except <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> and <code class="docutils literal notranslate"><span class="pre">run-mac-metal-ci</span></code>, and any model label, also runs PR Test.</p></li>
 <li><p>A model label picks its model for every selected stage that accepts it. When no such stage is selected, it selects the jobs that test its model (see <a class="reference internal" href="#asr"><span class="std std-ref">ASR</span></a>, <a class="reference internal" href="#tts"><span class="std std-ref">TTS</span></a> and <a class="reference internal" href="#omni"><span class="std std-ref">Omni</span></a>).</p></li>
@@ -1240,19 +1267,22 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code></p></td>
 <td><p>PR Test and TTS on H100, and Mac CI.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-npu-ci</span></code></p></td>
+<td><p>PR Test and both NPU model suites when the NPU paths match.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code></p></td>
 <td><p>Mac CI only, once lint passes. Omni CI passes its gate and skips setup and PR Test.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-omni-ci</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-omni-ci</span></code></p></td>
 <td><p>PR Test, then Omni on a random model from its pool.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-minicpm-o-4.5</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-minicpm-o-4.5</span></code></p></td>
 <td><p>PR Test, then Omni on MiniCPM-o 4.5. Duplex does not run.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-minicpm-o-4.5</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-minicpm-o-4.5</span></code></p></td>
 <td><p>PR Test, then TTS on a random model and Omni on MiniCPM-o 4.5.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-higgs-tts-3-4b</span></code>, <code class="docutils literal notranslate"><span class="pre">run-moss-tts-local-transformer-v1.5</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code>, <code class="docutils literal notranslate"><span class="pre">run-higgs-tts-3-4b</span></code>, <code class="docutils literal notranslate"><span class="pre">run-moss-tts-local-transformer-v1.5</span></code></p></td>
 <td><p>Nothing. The gate fails, because TTS and MPS accept two model labels.</p></td>
 </tr>
 </tbody>
@@ -1261,16 +1291,16 @@
 </section>
 <section id="label-changes-re-runs-and-manual-runs">
 <h2>Label changes, re-runs and manual runs<a class="headerlink" href="#label-changes-re-runs-and-manual-runs" title="Link to this heading">#</a></h2>
-<p>Adding a label manually, CI or not, starts a new run of Omni CI (unless the pull request is MLX-only), CPU CI, XPU CI and Mac CI (when its paths match) and cancels the run of the same workflow in progress, so the new label set takes effect at once. Models that no label pins are drawn again in the new run.</p>
-<p>Removing a label cancels only the workflows that the remaining labels no longer select. Removing <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> while <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code> stays cancels Mac CI and leaves Omni CI running. Removing <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code> while <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> stays cancels Omni CI and leaves Mac CI running. Removing the last stage label cancels Omni CI, CPU CI, XPU CI and Mac CI, unless a model label remains: it still selects the jobs that test its model, so Omni CI keeps running. <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code> does not keep any of them. A run that is still selected keeps the stages and models it resolved when it started; push again or re-run all jobs to pick up the change.</p>
+<p>Adding a label manually, CI or not, starts a new run of Omni CI (unless the pull request is MLX-only), CPU CI, XPU CI, NPU CI and Mac CI (when its paths match) and cancels the run of the same workflow in progress, so the new label set takes effect at once. Models that no label pins are drawn again in the new run.</p>
+<p>Removing a label cancels only the workflows that the remaining labels no longer select. Removing <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> while <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code> stays cancels Mac CI and leaves Omni CI running. Removing <code class="docutils literal notranslate"><span class="pre">run-tts-ci</span></code> while <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> stays cancels Omni CI and leaves Mac CI running. Removing the last stage label cancels Omni CI, CPU CI, XPU CI, NPU CI and Mac CI, unless a model label remains: it still selects the jobs that test its model, so Omni CI keeps running. <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code> does not keep any of them. A run that is still selected keeps the stages and models it resolved when it started; push again or re-run all jobs to pick up the change.</p>
 <p>Re-running jobs reuses the run ID, so every stage keeps the model it drew. The gate reads the live labels from the pull request, so re-running all jobs picks up labels added or removed since the run started.</p>
 <p>A maintainer can start Omni CI by hand from the Actions tab or with <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">workflow</span> <span class="pre">run</span></code>. The <code class="docutils literal notranslate"><span class="pre">ci_labels</span></code> input takes space-separated labels and resolves them exactly like pull request labels. It is required:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>gh<span class="w"> </span>workflow<span class="w"> </span>run<span class="w"> </span>omni-ci.yaml<span class="w"> </span>--ref<span class="w"> </span>&lt;branch&gt;<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-f<span class="w"> </span><span class="nv">ci_labels</span><span class="o">=</span><span class="s2">"run-tts-ci run-moss-tts-local-transformer-v1.5"</span>
 </pre></div>
 </div>
-<p>Manual runs of CPU CI, XPU CI and Mac CI ignore labels and always run their tests, and so does the run of Mac CI that Voxt Nightly starts each night.</p>
-<p>Maintainers with CI permissions can comment <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span></code> with one or more short targets. The command grants approval for the PR and future commits, adds the requested labels and re-runs the selected workflows. To select labels alone, use the PR sidebar or <code class="docutils literal notranslate"><span class="pre">/tag-run-ci-label</span></code>. Examples of combined approval and selection follow.</p>
+<p>Manual runs of CPU CI, XPU CI, NPU CI and Mac CI ignore labels and always run their tests, and so does the run of Mac CI that Voxt Nightly starts each night.</p>
+<p>Maintainers with CI permissions can comment <code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span></code> with one or more short targets. Except for the <code class="docutils literal notranslate"><span class="pre">lint</span></code> target, the command grants approval for the PR and future commits, adds the requested labels and re-runs the selected workflows. To select labels alone, use the PR sidebar or <code class="docutils literal notranslate"><span class="pre">/tag-run-ci-label</span></code>. Examples of combined approval and selection follow.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/tag-and-rerun-ci unit-test
 /tag-and-rerun-ci tts asr omni
 /tag-and-rerun-ci qwen3-tts qwen3-asr
@@ -1287,7 +1317,7 @@
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lint</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unit-test</span></code>, <code class="docutils literal notranslate"><span class="pre">asr</span></code>, <code class="docutils literal notranslate"><span class="pre">tts</span></code>, <code class="docutils literal notranslate"><span class="pre">mps</span></code>, <code class="docutils literal notranslate"><span class="pre">omni</span></code>, <code class="docutils literal notranslate"><span class="pre">full-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">turn-based</span></code>, <code class="docutils literal notranslate"><span class="pre">cascaded</span></code>, <code class="docutils literal notranslate"><span class="pre">intel-cpu</span></code>, <code class="docutils literal notranslate"><span class="pre">intel-xpu</span></code>, <code class="docutils literal notranslate"><span class="pre">mac</span></code>, <code class="docutils literal notranslate"><span class="pre">mac-metal</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">unit-test</span></code>, <code class="docutils literal notranslate"><span class="pre">asr</span></code>, <code class="docutils literal notranslate"><span class="pre">tts</span></code>, <code class="docutils literal notranslate"><span class="pre">mps</span></code>, <code class="docutils literal notranslate"><span class="pre">omni</span></code>, <code class="docutils literal notranslate"><span class="pre">full-duplex</span></code>, <code class="docutils literal notranslate"><span class="pre">turn-based</span></code>, <code class="docutils literal notranslate"><span class="pre">cascaded</span></code>, <code class="docutils literal notranslate"><span class="pre">intel-cpu</span></code>, <code class="docutils literal notranslate"><span class="pre">intel-xpu</span></code>, <code class="docutils literal notranslate"><span class="pre">npu</span></code>, <code class="docutils literal notranslate"><span class="pre">mac</span></code>, <code class="docutils literal notranslate"><span class="pre">mac-metal</span></code></p></td>
 <td><p>That stage’s label</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">moss-td-asr</span></code>, <code class="docutils literal notranslate"><span class="pre">ark-asr</span></code>, <code class="docutils literal notranslate"><span class="pre">fun-asr</span></code>, <code class="docutils literal notranslate"><span class="pre">qwen3-asr</span></code>, <code class="docutils literal notranslate"><span class="pre">whisper-asr</span></code></p></td>
@@ -1313,8 +1343,10 @@
 <li><p>A stage whose model no target names keeps its model label, or draws at random without one.</p></li>
 </ul>
 <p>It then re-runs all jobs of the newest completed run of each selected workflow on the current PR commit, unless GitHub requires workflow approval. If the newest run is still active, the command leaves it running and re-runs nothing older; run the command again once it finishes to apply the changed labels. Path filters and PR gates still apply.</p>
+<p><code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">unit-test</span></code> grants <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> and adds <code class="docutils literal notranslate"><span class="pre">run-unit-test-ci-only</span></code> in one step, then re-runs Omni CI through the existing Sec-Bot commit gate. Sidebar <code class="docutils literal notranslate"><span class="pre">run-*</span></code> labels alone only select tests; they never authorize a protected run.</p>
+<p><code class="docutils literal notranslate"><span class="pre">/tag-and-rerun-ci</span> <span class="pre">lint</span></code> is the exception to combined approval and selection. It adds only <code class="docutils literal notranslate"><span class="pre">run-lint-only</span></code> and re-runs the existing Omni CI gate, which resolves no protected stage, so lint-only works on a fresh PR even though labels the bot applies raise no <code class="docutils literal notranslate"><span class="pre">labeled</span></code> event. It does not add <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code>, re-run a hardware workflow, or authorize hardware targets already on the PR. A request that explicitly names hardware and lint together uses the normal approval path. If a lint-only request finds other <code class="docutils literal notranslate"><span class="pre">run-*</span></code> labels already present, it applies lint and stops without authorizing or rerunning those targets.</p>
 <p><code class="docutils literal notranslate"><span class="pre">/tag-run-ci-label</span></code> accepts the same short targets but only updates labels; it also requires at least one target. Labels added by the bot do not start workflows; push a commit or use a tag-and-rerun command to start them. <code class="docutils literal notranslate"><span class="pre">/rerun-failed-ci</span></code> retries failed jobs without changing labels or stopping active runs. PR authors can use it on their own PRs.</p>
-<p><code class="docutils literal notranslate"><span class="pre">/preview-docs</span></code> deploys the Docs Preview of the pull request’s current head, for a pull request from an external contributor or one that mixes code and documentation. It needs the same permission as <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> and a successful Docs Check run that changed <code class="docutils literal notranslate"><span class="pre">docs/</span></code>. It adds no label, so it cancels no running CI. A documentation-only pull request from a repository member, or a pull request with an authorized <code class="docutils literal notranslate"><span class="pre">ci-approved</span></code> label, gets its preview at each Docs Check run without the command.</p>
+<p><code class="docutils literal notranslate"><span class="pre">/preview-docs</span></code> deploys the Docs Preview of the pull request’s current head, for a pull request from an external contributor or one that mixes code and documentation. It needs the same permission as <code class="docutils literal notranslate"><span class="pre">/approve-ci</span></code> and a successful Docs Check run that changed <code class="docutils literal notranslate"><span class="pre">docs/</span></code>. It adds no label, so it cancels no running CI. A documentation-only pull request from a repository member, or a pull request with an authorized <code class="docutils literal notranslate"><span class="pre">approved-to-run-ci</span></code> label, gets its preview at each Docs Check run without the command.</p>
 <p>The suggestion bot uses the model mappings above and flags alternatives that need separate runs. Shared runtime changes prompt a choice of ASR, TTS or Omni. Platform-specific paths can also suggest Intel CPU, Intel XPU, Mac CI or optional real-model Mac Metal tests. When no model matches, the baseline unit suite includes H100 tests and does not establish model coverage. When the pull request changes <code class="docutils literal notranslate"><span class="pre">docs/</span></code> and has no preview comment yet, the bot also points to <code class="docutils literal notranslate"><span class="pre">/preview-docs</span></code>. The comment updates as commits and labels change.</p>
 <p>For a change to both Voxt and Python tests, select <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> for Voxt and <code class="docutils literal notranslate"><span class="pre">run-unit-test-ci-only</span></code> for Python unless another selected stage already runs PR Test. Changing only <code class="docutils literal notranslate"><span class="pre">.github/workflows/voxtnew-ci.yaml</span></code> needs <code class="docutils literal notranslate"><span class="pre">run-mac-ci</span></code> for the Go tests on GitHub-hosted Ubuntu. Those tests require no hardware approval.</p>
 </section>
@@ -1393,7 +1425,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pr-approval">PR approval</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pr-approval">PR approval</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#authorization-label-rename">Authorization label rename</a></li>
+</ul>
+</li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#automatic-ci-labels">Automatic CI labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-labels">Choosing labels</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#overview">Overview</a></li>
@@ -1410,6 +1445,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hardware-workflows">Hardware workflows</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cpu-ci">CPU CI</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#xpu-ci">XPU CI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#npu-ci">NPU CI</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#mac-ci">Mac CI</a></li>
 </ul>
 </li>
@@ -1450,7 +1486,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 15, 2026.
+  Last updated on Dec 16, 2026.
   <br/>
 </p>
   </div>

@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=7f7c277e"></script>
+    <script src="../_static/documentation_options.js?v=83a61292"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -63,8 +63,8 @@
     <link rel="prev" title="Higurashi AI" href="companies/higurashi_ai.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.2.0" />
-    <meta name="docbuild:last-update" content="Dec 15, 2026"/>
+  <meta name="docsearch:version" content="0.3.0" />
+    <meta name="docbuild:last-update" content="Dec 16, 2026"/>
   
     
     <script src="../_static/searchtools.js"></script>
@@ -251,6 +251,10 @@
 <li class="toctree-l2"><a class="reference internal" href="arkasr.html">ARK-ASR-3B</a></li>
 </ul>
 </details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="companies/bilibili.html">Bilibili</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="gpt_sovits.html">GPT-SoVITS</a></li>
+</ul>
+</details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="companies/boson_ai.html">Boson AI</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="higgs_tts.html">Higgs TTS</a></li>
 </ul>
@@ -338,6 +342,7 @@
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="companies/soul_ai_lab.html">Soul AI Lab</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="flashhead.html">FlashHead</a></li>
+<li class="toctree-l2"><a class="reference internal" href="liveact.html">SoulX-LiveAct</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="companies/tencent.html">Tencent</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
@@ -731,7 +736,7 @@
 </div>
 <ol class="arabic simple" start="2">
 <li><p>Wait for <code class="docutils literal notranslate"><span class="pre">session.updated</span></code>. The server prefills the prompt before sending <code class="docutils literal notranslate"><span class="pre">session.updated</span></code>. With <code class="docutils literal notranslate"><span class="pre">speak_first:</span> <span class="pre">true</span></code>, the server emits frame 0 immediately after <code class="docutils literal notranslate"><span class="pre">session.updated</span></code>, before any caller audio.</p></li>
-<li><p>Stream <strong>24 kHz mono PCM16</strong> caller audio in <code class="docutils literal notranslate"><span class="pre">input_audio_buffer.append</span></code> (<code class="docutils literal notranslate"><span class="pre">audio</span></code> as base64 PCM16, with contiguous <code class="docutils literal notranslate"><span class="pre">sglang.seq</span></code> starting at <code class="docutils literal notranslate"><span class="pre">0</span></code>). Haru processes each 3,200-sample (133 ms) frame as it arrives and returns 24 kHz mono PCM16 frames in <code class="docutils literal notranslate"><span class="pre">response.output_audio.delta</span></code> together with text in <code class="docutils literal notranslate"><span class="pre">response.output_text.delta</span></code> (or <code class="docutils literal notranslate"><span class="pre">response.output_audio_transcript.delta</span></code> when <code class="docutils literal notranslate"><span class="pre">output_modalities</span></code> is <code class="docutils literal notranslate"><span class="pre">[&quot;audio&quot;]</span></code>). <code class="docutils literal notranslate"><span class="pre">sglang.unit.done</span></code> acknowledges each 400 ms wire unit (three frames). Sending <code class="docutils literal notranslate"><span class="pre">response.cancel</span></code> ends the current response (<code class="docutils literal notranslate"><span class="pre">response.done</span></code> with status <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>), and the next input frame continues the same session under a new response.</p></li>
+<li><p>Stream <strong>24 kHz mono PCM16</strong> caller audio in <code class="docutils literal notranslate"><span class="pre">input_audio_buffer.append</span></code> (<code class="docutils literal notranslate"><span class="pre">audio</span></code> as base64 PCM16, with contiguous <code class="docutils literal notranslate"><span class="pre">sglang.seq</span></code> starting at <code class="docutils literal notranslate"><span class="pre">0</span></code>). Haru processes each 3,200-sample (133 ms) frame as it arrives and returns 24 kHz mono PCM16 frames in <code class="docutils literal notranslate"><span class="pre">response.output_audio.delta</span></code> together with text in <code class="docutils literal notranslate"><span class="pre">response.output_text.delta</span></code> (or <code class="docutils literal notranslate"><span class="pre">response.output_audio_transcript.delta</span></code> when <code class="docutils literal notranslate"><span class="pre">output_modalities</span></code> is <code class="docutils literal notranslate"><span class="pre">[&quot;audio&quot;]</span></code>). <code class="docutils literal notranslate"><span class="pre">sglang.unit.done</span></code> acknowledges each 400 ms wire unit (three frames). Once Haru’s audio has been quiet for 2 s after it spoke, the server ends the response (<code class="docutils literal notranslate"><span class="pre">response.done</span></code> with status <code class="docutils literal notranslate"><span class="pre">completed</span></code> and reason <code class="docutils literal notranslate"><span class="pre">pause</span></code>) and the next frame starts a new one, so each of Haru’s turns gets its own response. The audio stream does not pause between responses, so a client keeps playing the audio it has buffered when a response ends on <code class="docutils literal notranslate"><span class="pre">pause</span></code>. Sending <code class="docutils literal notranslate"><span class="pre">response.cancel</span></code> ends the current response (<code class="docutils literal notranslate"><span class="pre">response.done</span></code> with status <code class="docutils literal notranslate"><span class="pre">cancelled</span></code>), and the next input frame continues the same session under a new response.</p></li>
 <li><p>When input ends, send <code class="docutils literal notranslate"><span class="pre">sglang.input_audio.end</span></code> (any trailing partial unit is padded with silence), wait for <code class="docutils literal notranslate"><span class="pre">sglang.input_audio.drained</span></code>, then send <code class="docutils literal notranslate"><span class="pre">session.close</span></code>.</p></li>
 </ol>
 <p>To talk to the server in a browser, start the realtime playground:</p>
@@ -956,7 +961,7 @@ By SGLang-Omni Team
   
   <div class="footer-item">
     <p class="last-updated">
-  Last updated on Dec 15, 2026.
+  Last updated on Dec 16, 2026.
   <br/>
 </p>
   </div>

@@ -115,7 +115,7 @@ func TestParseVersion(t *testing.T) {
 			t.Errorf("%q parsed", s)
 		}
 	}
-	if !checksReleases(false, "2.0.3") || !checksReleases(false, "2.0.4-beta.1") || !checksReleases(false, "2.0.4-beta.20261111.120") || checksReleases(true, "2.0.3") || checksReleases(false, "0.0.0-dev") {
+	if !checksReleases(false, "2.0.3") || !checksReleases(false, "2.0.4-beta.1") || !checksReleases(false, "2.0.4-beta.20261111.120") || checksReleases(true, "2.0.3") || checksReleases(false, "0.0.0-dev") || checksReleases(false, "2.2.0-personal.20261216.g1c88dc3d9") {
 		t.Error("checksReleases")
 	}
 }

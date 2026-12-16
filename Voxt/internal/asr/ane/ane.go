@@ -57,6 +57,8 @@ type speakers struct {
 	base int          // the speakers numbered on earlier processes
 	seen int          // the highest number a piece gave so far
 	said map[int]bool // the numbers pieces gave
+	// The same for every voice, "me" included: those take no number above.
+	voiceBase, voices int
 }
 
 // label is the name of speaker k (0-based, as the process numbers them). A
@@ -80,6 +82,18 @@ func (s *speakers) label(k int, piece bool) string {
 	return fmt.Sprintf("s%d", n)
 }
 
+// voice is the number of speaker k among all voices, "me" included.
+func (s *speakers) voice(k int) string {
+	if s == nil {
+		return fmt.Sprintf("s%d", k+1)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	n := s.voiceBase + k + 1
+	s.voices = max(s.voices, n)
+	return fmt.Sprintf("s%d", n)
+}
+
 // meetingSpeakers is key's numbering on p (e.mu held).
 func (e *Engine) meetingSpeakers(key string, p *proc) *speakers {
 	if key == "" {
@@ -95,7 +109,7 @@ func (e *Engine) meetingSpeakers(key string, p *proc) *speakers {
 	}
 	s.mu.Lock()
 	if s.p != p {
-		s.base, s.p = s.seen, p
+		s.base, s.voiceBase, s.p = s.seen, s.voices, p
 	}
 	s.mu.Unlock()
 	return s
@@ -424,15 +438,18 @@ type message struct {
 // speakers returns the speaker of a piece or a partial as Result.Segments,
 // numbered by spk; nil when unknown.
 func (m message) speakers(spk *speakers, piece bool) []asr.SpeakerSegment {
-	label := "me"
+	label, voice := "me", ""
 	switch {
 	case m.Me != nil && *m.Me:
+		if m.Speaker != nil {
+			voice = spk.voice(*m.Speaker)
+		}
 	case m.Speaker != nil:
 		label = spk.label(*m.Speaker, piece)
 	default:
 		return nil
 	}
-	return []asr.SpeakerSegment{{Start: seconds(m.Start), End: seconds(m.End), Speaker: label}}
+	return []asr.SpeakerSegment{{Start: seconds(m.Start), End: seconds(m.End), Speaker: label, Voice: voice}}
 }
 
 // read routes each event to its stream. When the process exits, every open

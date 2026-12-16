@@ -71,23 +71,24 @@ func separateSpeakerAnchors(parts []asr.SpeakerSegment, anchors map[string]strin
 	}
 }
 
-// Even an unnamed voice can get its first name while retranscription runs.
-func hasSystemSpeaker(rows []store.MeetingSegment) bool {
-	return slices.ContainsFunc(rows, func(row store.MeetingSegment) bool {
-		return row.Source == store.SegmentSystem && row.Speaker != ""
-	})
-}
-
 // Keep the entire remote transcript, including unnamed rows, for echo removal.
 func labeledSystemTrack(rows []store.MeetingSegment) []Segment {
-	if !hasSystemSpeaker(rows) {
-		return nil
-	}
+	return labeledTrack(rows, store.SegmentSystem)
+}
+
+// labeledTrack is all of a track's rows, nil when none has a speaker.
+// Even an unnamed voice can get its first name while retranscription runs.
+func labeledTrack(rows []store.MeetingSegment, src store.SegmentSource) []Segment {
 	var track []Segment
+	labeled := false
 	for _, row := range rows {
-		if row.Source == store.SegmentSystem {
+		if row.Source == src {
+			labeled = labeled || row.Speaker != ""
 			track = append(track, storeSegmentToMeeting(row))
 		}
+	}
+	if !labeled {
+		return nil
 	}
 	return track
 }
@@ -108,19 +109,14 @@ func speakerHandoff(track []Segment, right int) bool {
 // live timeline. An uncertain match gets a fresh anonymous ID, never a stale
 // name that happened to use the same numeric MOSS label.
 func keepLiveSpeakers(segments []Segment, source Source, live []store.MeetingSegment, names map[string]string) {
-	if source != SourceSystem {
-		return
-	}
-	highest := 0
+	highest := 0 // of both tracks: a name belongs to a number, not to a track
 	for _, row := range live {
-		if row.Source == store.SegmentSystem {
-			highest = max(highest, speakerNumber(row.Speaker))
-		}
+		highest = max(highest, speakerNumber(row.Speaker))
 	}
 	if highest == 0 && len(names) == 0 {
 		return
 	}
-	turns := labeledSystemTrack(live)
+	turns := labeledTrack(live, toSegmentSource(source))
 	// Plain ASR supplies new words but no speaker slots. A pause commits
 	// text before ASR Final, independently of speaker confirmation.
 	if !slices.ContainsFunc(segments, func(s Segment) bool { return s.Speaker != "" }) {

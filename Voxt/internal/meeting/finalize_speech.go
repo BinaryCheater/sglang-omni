@@ -21,6 +21,7 @@ const (
 type trackSpeech struct {
 	speech  []vad.Segment
 	samples int // of speech: the track's weight in the progress
+	length  int // of the whole track, in samples
 	kept    []Segment
 	model   vad.Model
 }
@@ -63,7 +64,7 @@ func findTrackSpeech(ctx context.Context, cfg Config, dir string, src Source, li
 	total := len(pcm) / 2
 	from := min(live.scanFrom(src, func(a, b int) bool { return len(regions(min(a, total), min(b, total))) > 0 }), total)
 	speech := regions(from, total)
-	ts := &trackSpeech{speech: speech, model: vadModel}
+	ts := &trackSpeech{speech: speech, length: total, model: vadModel}
 	for _, s := range speech {
 		ts.samples += s.End - s.Start
 	}

@@ -75,6 +75,7 @@ type Segment struct {
 	StoreIdx    int       // sqlite meeting_segments.idx (-1 before persist)
 	mtdChunk    int       // MOSS restarts speaker numbering per request. Never persisted.
 	mtdAudio    mtdWindow // Actual input, including overlap and padding.
+	voice       string    // The number a merged stream gave a "me" line's voice (shared_mic.go). Never persisted.
 }
 
 // Problem is a user-visible warning during a meeting.
@@ -156,8 +157,8 @@ type Config struct {
 	// meeting-window visibility; nil disables live acoustic labels.
 	SpeakerModel speaker.Model
 	SpeakerReady func() bool
-	// Diarizer resolves MOSS-Transcribe-Diarize for the system track's final
-	// pass; a nil diarizer keeps the selected model's plain transcription.
+	// Diarizer resolves MOSS-Transcribe-Diarize for the final pass of the
+	// system track, or of a microphone several people share (shared_mic.go); a nil diarizer keeps the selected model's plain transcription.
 	Diarizer func(ctx context.Context) (asr.Diarizer, error)
 	// DiarizerReady says, without loading MOSS, whether Diarizer would
 	// give a diarizer; nil means it would.

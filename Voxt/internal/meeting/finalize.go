@@ -16,11 +16,6 @@ import (
 	"github.com/sgl-project/sglang-omni/Voxt/internal/vad"
 )
 
-const (
-	vadWindowBatch  = 10 * time.Minute
-	vadOverlapBatch = time.Second
-)
-
 // ErrFinalizeRetry means the final pass stopped mid-track; live segments stay.
 var ErrFinalizeRetry = errors.New("meeting: final pass incomplete")
 
@@ -494,56 +489,6 @@ func segmentToStore(s Segment, src Source) store.MeetingSegment {
 		StartMS: s.Start.Milliseconds(), EndMS: s.End.Milliseconds(),
 		Text: s.Text, Translation: s.Translation, Final: true,
 	}
-}
-
-func speechRegions(ctx context.Context, pcm []byte, rate int, model vad.Model) ([]vad.Segment, error) {
-	if rate <= 0 {
-		rate = asr.SampleRate
-	}
-	samples := len(pcm) / 2
-	win := int(vadWindowBatch.Seconds() * float64(rate))
-	if model != nil && samples <= win {
-		segs, err := model.Speech(ctx, pcm, rate)
-		if err == nil {
-			return segs, nil
-		}
-	}
-	return batchedSpeechRegions(ctx, pcm, rate, model), nil
-}
-
-func batchedSpeechRegions(ctx context.Context, pcm []byte, rate int, model vad.Model) []vad.Segment {
-	win := int(vadWindowBatch.Seconds() * float64(rate))
-	ovl := int(vadOverlapBatch.Seconds() * float64(rate))
-	samples := len(pcm) / 2
-	var merged vad.Analysis
-	for start := 0; start < samples; {
-		end := min(start+win, samples)
-		chunk := pcm[start*2 : end*2]
-		var part vad.Analysis
-		usedModel := false
-		if model != nil {
-			if segs, err := model.Speech(ctx, chunk, rate); err == nil {
-				usedModel = true
-				if len(segs) > 0 {
-					energy := vad.Analyze(chunk, rate, vad.Defaults())
-					part = vad.FromSegments(segs, end-start, energy)
-				}
-			}
-		}
-		if !usedModel {
-			part = vad.Analyze(chunk, rate, vad.Defaults())
-		}
-		for i := range part.Segments {
-			part.Segments[i].Start += start
-			part.Segments[i].End += start
-		}
-		merged = vad.Merge(merged, part)
-		if end >= samples {
-			break
-		}
-		start = max(end-ovl, start+1)
-	}
-	return merged.Segments
 }
 
 func readTrackPCM(cfg Config, path string) ([]byte, int, error) {

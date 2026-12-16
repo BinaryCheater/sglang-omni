@@ -46,7 +46,7 @@ func (m *Manager) startCorrectOverlap(id string) *correctionOverlap {
 	if m.cfg.LLM == nil {
 		return nil
 	}
-	if m.cfg.LLMIsLocal != nil && m.cfg.LLMIsLocal(m.cfg.Settings().LLM) && !m.cfg.tuning().OverlapOnLocalLLM {
+	if m.cfg.localLLM() && !m.cfg.tuning().OverlapOnLocalLLM {
 		return nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -162,7 +162,7 @@ func (o *correctionOverlap) ask(cfg Config, batches [][]store.MeetingSegment) {
 		if cfg.Context != nil {
 			tc = cfg.Context(ctx)
 		}
-		c := &corrector{chat: chat, tc: tc, style: cfg.Settings().CorrectionStyle, tuning: cfg.tuning(), clean: cfg.clean(), together: cfg.together(), log: cfg.Log, now: cfg.clock()}
+		c := &corrector{chat: chat, tc: tc, style: cfg.Settings().CorrectionStyle, tuning: cfg.tuning(), clean: cfg.clean(), together: cfg.together(), local: cfg.localLLM(), log: cfg.Log, now: cfg.clock()}
 		llm.Together(len(batches), c.at(), func(i int) {
 			got, err := c.batch(ctx, batches[i])
 			o.mu.Lock()

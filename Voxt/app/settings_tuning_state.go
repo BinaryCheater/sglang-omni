@@ -103,7 +103,7 @@ func tuningGroups(translator *i18n.Translator) []tuningGroup {
 		}},
 		{title: translator.T("Dictation clean-up"), note: translator.T("How Transcribe splits a text for the language model, and when it asks. Pick when to clean up on the Transcribe page. After you stop, you mostly wait for the model to write its answer (decode); reading the input (prefill) takes a few percent of that."), fields: []tuningField{
 			{key: "clean.partWords", stage: "decode", title: translator.T("Part size for a long text"), unit: words, def: compose.PieceWords, lo: 50, hi: 5000, step: 50, num: func(t *settings.Tuning) *int { return &t.Clean.PartWords },
-				help: translator.T("A long text, and a meeting's transcript for its correction, is cleaned up in parts of at most this size."),
+				help: translator.T("A long text, and a meeting's transcript for its correction, is cleaned up in parts of at most this size. At the default, a model on this Mac corrects a meeting in parts of up to 600 words."),
 				up:   translator.T("Fewer seams between parts; each part takes longer on a slow model."),
 				down: translator.T("More parts, each done sooner; sentences may not join up at the seams.")},
 			{key: "clean.together", stage: "decode", title: translator.T("Parts sent at once"), def: 4, lo: 1, hi: 16, step: 1, num: func(t *settings.Tuning) *int { return &t.Clean.PartsTogether },
@@ -154,7 +154,7 @@ func tuningGroups(translator *i18n.Translator) []tuningGroup {
 		{title: translator.T("Meetings"), note: translator.T("How a meeting is recognised, corrected and summarised. A meeting runs as a long dictation: while it records, its pieces are recognised, corrected and summarised. Its correction is cut into parts and asked as a dictation's clean-up is, by the Dictation clean-up rows."), fields: []tuningField{
 			{key: "meeting.thinking", stage: "decode", title: translator.T("Thinking for the correction"), text: func(t *settings.Tuning) *string { return &t.Meeting.CorrectThinking },
 				values: []string{"", "none", "medium", "high"}, labels: []string{translator.T("Low"), translator.T("None"), translator.T("Medium"), translator.T("High")},
-				help: translator.T("How much the model thinks before it corrects. A model without thinking ignores this."),
+				help: translator.T("How much the model thinks before it corrects. With Low, a model on this Mac does not think: many only know on and off. A model without thinking ignores this."),
 				up:   translator.T("More careful corrections, slower and costlier."),
 				down: translator.T("Faster and cheaper corrections.")},
 			{key: "meeting.window", stage: "prefill", title: translator.T("Summary chunk size"), unit: words, def: 3000, lo: 500, hi: 50000, step: 250, num: func(t *settings.Tuning) *int { return &t.Meeting.SummaryWindowWords },

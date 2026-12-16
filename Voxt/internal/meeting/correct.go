@@ -53,6 +53,17 @@ const correctPrompt = correctionRequest + "\n\n" + DefaultCorrectionStyle + "\n\
 // keeps it off rather than reasoning at low effort.
 var correctionThinking = &llm.Thinking{Mode: llm.ThinkEffort, Effort: "low", Cap: true}
 
+// localCorrectionThinking is the default for a model on this Mac: many of
+// them only know on and off, and think in full at "low". Gemma 4 E4B wrote
+// 4 times the tokens thinking, and fixed no more (behavior.md 5.31c).
+var localCorrectionThinking = &llm.Thinking{Mode: llm.ThinkEffort, Effort: "none", Cap: true}
+
+// localBatchWords is a batch's most words for a model on this Mac, asked
+// one batch at a time after the meeting: more context for each line, and
+// the batch with its answer still fits a 4,096-token context, a local
+// server's usual one. 1,000 words fixed no more.
+const localBatchWords = 600
+
 // CorrectTranscript has the language model correct a stored meeting's
 // lines in place: their times, speakers and order stay. A line the
 // answer leaves out or empties stays as it was recognised, and so does a
@@ -85,7 +96,7 @@ func (m *Manager) CorrectTranscript(ctx context.Context, id string) error {
 	}
 	fixed := map[int]string{}
 	var firstErr error
-	c := &corrector{chat: chat, tc: tc, style: currentSettings.CorrectionStyle, tuning: m.cfg.tuning(), clean: m.cfg.clean(), together: m.cfg.together(), log: m.cfg.Log, now: m.cfg.clock()}
+	c := &corrector{chat: chat, tc: tc, style: currentSettings.CorrectionStyle, tuning: m.cfg.tuning(), clean: m.cfg.clean(), together: m.cfg.together(), local: m.cfg.localLLM(), log: m.cfg.Log, now: m.cfg.clock()}
 	var rest []store.MeetingSegment
 	for _, s := range segs {
 		t, ok := speculative[s.Text]
@@ -140,6 +151,7 @@ type corrector struct {
 	tuning   settings.MeetingTuning
 	clean    settings.CleanTuning // a dictation's part size and switches
 	together int
+	local    bool // the model is on this Mac
 	log      func(msg string)
 	now      func() time.Time // the meeting's clock, for the log's timing
 }
@@ -179,6 +191,7 @@ func (v *conversation) add(asked llm.Message, answer string) {
 // batches groups the lines with text into requests as a dictation groups
 // its sentences into parts (compose.Batches): of at most the dictation's
 // part size in words (settings.CleanTuning.PartWords), a longer line alone.
+// A model on this Mac gets larger ones unless the user set the size.
 func (c *corrector) batches(segs []store.MeetingSegment) [][]store.MeetingSegment {
 	var lines []store.MeetingSegment
 	var sizes []int
@@ -187,8 +200,12 @@ func (c *corrector) batches(segs []store.MeetingSegment) [][]store.MeetingSegmen
 			lines, sizes = append(lines, s), append(sizes, compose.Words(s.Text))
 		}
 	}
+	most := compose.PieceWords
+	if c.local {
+		most = localBatchWords
+	}
 	var out [][]store.MeetingSegment
-	for _, k := range compose.Batches(sizes, settings.Or(c.clean.PartWords, compose.PieceWords)) {
+	for _, k := range compose.Batches(sizes, settings.Or(c.clean.PartWords, most)) {
 		out, lines = append(out, lines[:k]), lines[k:]
 	}
 	return out
@@ -210,6 +227,9 @@ func (c *corrector) batch(ctx context.Context, batch []store.MeetingSegment) (ma
 	}
 	zero := 0.0
 	thinking := correctionThinking
+	if c.local {
+		thinking = localCorrectionThinking
+	}
 	if effort := c.tuning.CorrectThinking; effort != "" {
 		thinking = &llm.Thinking{Mode: llm.ThinkEffort, Effort: effort, Cap: true}
 	}

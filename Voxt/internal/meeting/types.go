@@ -247,12 +247,17 @@ func (cfg Config) clock() func() time.Time {
 	return cfg.Now
 }
 
+// localLLM says whether the meeting's language model is served on this Mac.
+func (cfg Config) localLLM() bool {
+	return cfg.LLMIsLocal != nil && cfg.LLMIsLocal(cfg.Settings().LLM)
+}
+
 // together is how many correction batches or summary windows a remote
 // model is asked at once (settings.CleanTuning.PartsTogether, a
 // dictation's parts), one for a model on this Mac (as dictation asks it,
 // behavior.md 5.31b) or without Config.Tuning.
 func (cfg Config) together() int {
-	if cfg.Tuning == nil || cfg.LLMIsLocal != nil && cfg.LLMIsLocal(cfg.Settings().LLM) {
+	if cfg.Tuning == nil || cfg.localLLM() {
 		return 1
 	}
 	return settings.Or(cfg.clean().PartsTogether, llm.PartsTogether)

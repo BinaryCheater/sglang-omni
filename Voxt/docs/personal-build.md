@@ -72,19 +72,18 @@ scripts/personal-switch.sh restore "$HOME/Voxt Backups/日期-时间…"        
 scripts/personal-switch.sh restore "$HOME/Voxt Backups/日期-时间…" --data   # app 和数据都回到备份那一刻
 ```
 
-平时用第一条，自用期间的历史和会议都还在。第二条只在数据出问题时用；换下来的数据也会存进新的备份文件夹。然后同样做一次上面的第 3 步。
+两个版本的数据库相同时用第一条，自用期间的历史和会议都还在。数据库升级过（第 5 节）或数据出问题时用第二条；换下来的数据也会存进新的备份文件夹。然后同样做一次上面的第 3 步。
 
 ## 5. 数据能不能被 2.2.0 读取
 
-可以。对比的是 `voxt-v2.2.0` 和 `1c88dc3d9`：
+**从 2026-12-27 的同步起不能。**数据库从第 13 版升到了第 14 版（`014_meeting_context.sql`，给会议加了背景说明）。新版第一次打开时自动升级，之后 2.2.0 和更早的自用版都会拒绝打开它（`Open`，`internal/store/sqlitestore/sqlitestore.go`：“newer than this app's”）。
 
-- **数据库**：两边都是第 13 版（`internal/store/sqlitestore/migrations/` 没有变化），打开时不会迁移。新版会议写入的仍是原有的表和列。
-- **设置**：两边的 `settings.Version` 都是 8。自用版多了五项：`appearance.font`，以及会议的 `liveSpeakers`、`powerSaving`、`powerSavingModel`、`powerSavingLiveOnly`（`internal/settings/settings.go`、`meeting.go`）。2.2.0 读取时忽略它们；但只要在 2.2.0 里保存过任何设置，它们就会丢失（`Store.Update` 写回整份设置，`internal/settings/service.go`），再换到自用版时要重新打开。其他设置、历史和会议不受影响。
+所以换回这些版本必须加 `--data`，数据回到备份那一刻；换到新版之后的记录留在新的备份文件夹里。
 
-**以后合并新功能时再查一次**：
+**以后合并官方更新时再查一次**，把 `旧版提交` 换成正在用的版本号末尾的提交号：
 
 ```sh
-git diff --stat voxt-v2.2.0 HEAD -- internal/store/sqlitestore/migrations
+git diff --stat 旧版提交 HEAD -- internal/store/sqlitestore/migrations
 ```
 
-如果有输出，说明数据库升级了，2.2.0 会拒绝打开它（`Open`，`internal/store/sqlitestore/sqlitestore.go`：“newer than this app's”）。那时换回 2.2.0 必须加 `--data`，换到自用版之后的新记录只留在备份里。
+有输出，就说明数据库又升级了，换回那个版本也要加 `--data`。

@@ -325,7 +325,7 @@ func TestVoiceMatchingReprocess(t *testing.T) {
 				{Speaker: "S02", Start: 6 * time.Second, End: 8 * time.Second, Text: "last reply"},
 			}}
 			d := &seqDiarizer{results: []asr.Result{first, second, first, second, first, second}}
-			cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return d, nil }
+			diarizeCallOnly(&cfg, d)
 			permission, revoke := context.WithCancel(ctx)
 			defer revoke()
 			names := map[string]string{"s1": "Ann", "s2": "Bob"}
@@ -414,7 +414,7 @@ func TestVoiceMatchingReprocess(t *testing.T) {
 				if err := m.Reprocess(ctx, mt.ID); err != nil {
 					t.Fatal(err)
 				}
-				if pass == 0 && (len(d.requests) != 2 || !strings.Contains(d.requests[1].Prompt, "earlier part") || !strings.Contains(d.requests[1].Prompt, "second turn")) {
+				if pass == 0 && mode != "off" && (len(d.requests) != 2 || !strings.Contains(d.requests[1].Prompt, "earlier part") || !strings.Contains(d.requests[1].Prompt, "second turn")) {
 					t.Fatal("voice matching must preserve the original MOSS transcript context")
 				}
 				saved, rows, err := repo.Meeting(ctx, mt.ID)

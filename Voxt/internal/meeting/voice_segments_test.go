@@ -46,7 +46,7 @@ func TestIndependentVoiceWindows(t *testing.T) {
 			if tc == "unlabeled" {
 				d.results[1].Segments = []asr.SpeakerSegment{{End: 11120 * time.Millisecond, Text: "整段缺号"}}
 			}
-			cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return d, nil }
+			diarizeCallOnly(&cfg, d)
 			consent, stop := context.WithCancel(ctx)
 			defer stop()
 			calls := 0
@@ -80,7 +80,7 @@ func TestIndependentVoiceWindows(t *testing.T) {
 				if !strings.HasPrefix(r.Prompt, prefix) || !slices.Equal(r.Hints, []string{"term"}) {
 					t.Fatal("lost user context", r.Prompt)
 				}
-				if i == 0 || independent {
+				if i == 0 || independent || tc == "disabled" {
 					if r.Prompt != prefix {
 						t.Fatal("leaked earlier transcript", r.Prompt)
 					}

@@ -129,8 +129,8 @@ func TestFinalizeLabelsASharedMicrophone(t *testing.T) {
 		{name: "no system recording", moss: []asr.Result{two, abba, aabb}, want: shared, asked: 3},
 		{name: "a chime on the system track", system: levelPCM(10*time.Second, chimeLevel), moss: []asr.Result{two, abba, aabb}, want: shared, asked: 3},
 		{name: "a sound taken for speech on the system track", system: levelPCM(800*time.Millisecond, voiceLevel), moss: []asr.Result{{}, two, abba, aabb}, want: shared, asked: 4},
-		{name: "a short remark on the call", system: levelPCM(800*time.Millisecond, voiceLevel), moss: []asr.Result{heard(said("S01", 0, 1, "bye"))},
-			want: "me: ordinary words\ns1: bye", asked: 1},
+		{name: "a short remark on the call", system: levelPCM(800*time.Millisecond, voiceLevel), moss: []asr.Result{heard(said("S01", 0, 1, "bye")), heard(said("S01", 0, 10, "ordinary words"))},
+			want: "me: ordinary words\ns1: bye", asked: 2},
 		{name: "one person", system: silent, moss: []asr.Result{heard(said("S01", 0, 10, "first person"))}, want: alone, asked: 1},
 		{name: "one person and a stray line", system: silent,
 			moss: []asr.Result{heard(said("S01", 0, 8, "first person"), said("S02", 8, 10, "stray"))}, want: alone, asked: 1},
@@ -145,8 +145,8 @@ func TestFinalizeLabelsASharedMicrophone(t *testing.T) {
 			cfg.DiarizerReady = func() bool { return false }
 			cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return nil, nil }
 		}},
-		{name: "people on the call", system: levelPCM(10*time.Second, voiceLevel), moss: []asr.Result{two},
-			want: alone + "\n" + shared, asked: 1},
+		{name: "people on the call", system: levelPCM(10*time.Second, voiceLevel), moss: []asr.Result{two, heard(said("S01", 0, 10, "ordinary words"))},
+			want: alone + "\n" + shared, asked: 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, cfg, mt, d := roomMeeting(t, tc.system, tc.moss...)

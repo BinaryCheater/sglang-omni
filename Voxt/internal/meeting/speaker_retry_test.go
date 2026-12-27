@@ -74,6 +74,8 @@ func TestReprocessSpeakerEdits(t *testing.T) {
 				}
 				return d, nil
 			}
+			onlyCall(&cfg)
+
 			m := NewManager(cfg)
 			err := m.Reprocess(ctx, mt.ID)
 			saved, rows, readErr := repo.Meeting(ctx, mt.ID)

@@ -126,7 +126,7 @@ func checkOverlappingReplay(t *testing.T, replyStart time.Duration, savedMS int6
 		{Speaker: "S01", Start: replyStart, End: 4 * time.Second, Text: "reply"},
 	}}
 	d := &seqDiarizer{results: []asr.Result{result, result}}
-	cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return d, nil }
+	diarizeCallOnly(&cfg, d)
 	original := []store.MeetingSegment{
 		{MeetingSeq: mt.Seq, Source: store.SegmentSystem, Speaker: "s7", EndMS: 3000, Text: "question", Final: true},
 		{MeetingSeq: mt.Seq, Idx: 1, Source: store.SegmentSystem, Speaker: "s8", StartMS: savedMS, EndMS: 4000, Text: "reply", Final: true},

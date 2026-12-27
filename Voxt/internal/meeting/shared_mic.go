@@ -1,7 +1,7 @@
 package meeting
 
-// People around one Mac share its microphone. When nobody spoke on the
-// system track, the final pass tells them apart on the microphone's own.
+// People around one Mac share its microphone. The final pass tells them
+// apart on the microphone's own track (in a call: hybrid_mic.go).
 
 import (
 	"context"
@@ -23,18 +23,18 @@ const sharedVoiceMin = 3 * time.Second
 type sharedMic struct {
 	speech  []vad.Segment // of the whole track, live pieces included
 	samples int           // of speech: the labelling's weight in the progress
+	// Set by onCall for the microphone of a call:
+	call   []vad.Segment // where the call speaks
+	muted  []vad.Segment // stretches of the microphone that are only the call
+	system []Segment     // what it says
+	remote int           // the highest number of the call's voices
 }
 
-// quietSystem: with speech in more than a tenth of the meeting on the system
-// track, it is a call, and the microphone is not scanned again. Below that
-// the track's text decides: Silero takes some notification sounds for speech.
-const quietSystem = 10
-
-// findSharedMic says whether the microphone may hold several people: it
-// has speech, and the system track next to none.
+// findSharedMic says whether the microphone may hold several people: it has
+// speech, and the system track no live text, whose voices are not known.
 func findSharedMic(ctx context.Context, cfg Config, dir string, live *livePieces, found map[Source]*trackSpeech) (*sharedMic, error) {
-	mic, system := found[SourceMic], found[SourceSystem]
-	if mic == nil || system != nil && system.samples*quietSystem > mic.length {
+	mic := found[SourceMic]
+	if mic == nil {
 		return nil, nil
 	}
 	if spoken, _ := live.take(SourceSystem, nil); len(spoken) > 0 {
@@ -94,12 +94,24 @@ func (s *sharedMic) label(ctx context.Context, cfg Config, dir string, plain []S
 		}
 		return nil, false, nil
 	}
-	if !shared {
+	room, call := s.split(lines)
+	if !shared && len(call) == 0 {
 		return nil, false, nil
 	}
-	keepLiveSpeakers(lines, SourceMic, previous, names)
-	slices.SortStableFunc(lines, bySegmentStart)
 	lost := s.missing(plain, lines)
+	lines = room
+	slices.SortStableFunc(lines, bySegmentStart)
+	if !shared {
+		// One person, on speakers: MOSS cuts at every change of voice, where
+		// an ordinary line has the call's words and theirs in one.
+		lines = append(lines, lost...)
+		for i := range lines {
+			lines[i].Speaker = "me"
+		}
+		slices.SortStableFunc(lines, bySegmentStart)
+		return lines, true, nil
+	}
+	s.number(lines, previous, names)
 	for i := range lost {
 		lost[i].Speaker = "" // someone in the room
 	}
@@ -126,16 +138,18 @@ func (s *sharedMic) diarize(ctx context.Context, cfg Config, dir string, named b
 	if rate != asr.SampleRate {
 		return nil, false, fmt.Errorf("meeting: microphone recorded at %d Hz", rate)
 	}
+	s.mute(pcm)
 	_, req := finalRequest(ta, rate)
 	lines, err = diarizeTrack(ctx, SourceMic, scriptedDiarizer{&sampledDiarizer{Diarizer: d}, ta.Script, ta.Spoken}, req, rate, pcm, s.speech, false, onProgress)
 	if err != nil || named {
 		return lines, len(lines) > 0, err
 	}
-	if !severalVoices(lines) {
-		return nil, false, nil
+	people, _ := s.split(lines)
+	if !severalVoices(people) {
+		return lines, false, nil
 	}
 	req.Prompt = mossPrompt
-	shared, err = voicesApart(ctx, d, req, pcm, lines)
+	shared, err = voicesApart(ctx, d, req, pcm, people)
 	return lines, shared, err
 }
 

@@ -236,13 +236,13 @@ func TestFinalizeDiarizesSystemAndReloadsSpeakerLabels(t *testing.T) {
 	for i, want := range []struct {
 		speaker, text string
 		startMS       int64
-	}{{"s1", "first", 500}, {"s2", "second", 1500}, {"s4", "fourth", 2500}} {
+	}{{"s1", "first", 500}, {"s2", "second", 1500}, {"s3", "fourth", 2500}} {
 		if exports[i].Speaker != want.speaker || exports[i].Text != want.text || exports[i].Start.Milliseconds() != want.startMS {
 			t.Errorf("system %d: %+v", i, exports[i])
 		}
 	}
 	transcript := meeting.ExportTxt(exports, nil)
-	for _, want := range []string{"Speaker 1", "Speaker 2", "Speaker 4"} {
+	for _, want := range []string{"Speaker 1", "Speaker 2", "Speaker 3"} {
 		if !strings.Contains(transcript, want) {
 			t.Errorf("reloaded transcript %q lacks %q", transcript, want)
 		}

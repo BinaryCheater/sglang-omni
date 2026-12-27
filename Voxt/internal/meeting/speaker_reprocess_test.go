@@ -1,7 +1,6 @@
 package meeting
 
 import (
-	"context"
 	"maps"
 	"testing"
 	"time"
@@ -212,7 +211,7 @@ func TestReprocessKeepsNamesWhenMOSSRestartsNumbering(t *testing.T) {
 		{Speaker: "S02", Start: 6 * time.Second, End: 8 * time.Second, Text: "last reply"},
 	}}
 	d := &seqDiarizer{results: []asr.Result{first, second, first, second}}
-	cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return d, nil }
+	diarizeCallOnly(&cfg, d)
 	want := []string{"s7", "s8", "s8", "s7"}
 	var original []store.MeetingSegment
 	for i, start := range []int64{0, 3000, 121880, 124880} {
@@ -256,7 +255,7 @@ func TestReprocessSavesShiftedSpeakerNames(t *testing.T) {
 		{Speaker: "S02", Start: 2010 * time.Millisecond, End: 4 * time.Second, Text: "new second"},
 	}}
 	d := &seqDiarizer{results: []asr.Result{result, result}}
-	cfg.Diarizer = func(context.Context) (asr.Diarizer, error) { return d, nil }
+	diarizeCallOnly(&cfg, d)
 	original := []store.MeetingSegment{
 		{MeetingSeq: mt.Seq, Source: store.SegmentSystem, Speaker: "s7", EndMS: 2000, Text: "first", Translation: "一", Final: true},
 		{MeetingSeq: mt.Seq, Idx: 1, Source: store.SegmentSystem, Speaker: "s8", StartMS: 2000, EndMS: 4000, Text: "second", Translation: "二", Final: true},

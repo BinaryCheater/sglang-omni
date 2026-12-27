@@ -13,9 +13,11 @@ import (
 )
 
 const (
-	voiceClipMax = 8 * time.Second // of one voice's sample
-	voiceClipGap = time.Second     // of silence after it
-	voiceClips   = 8               // the most voices a request starts with
+	voiceClipMax = 8 * time.Second  // of one voice's sample
+	voiceClipMin = time.Second      // of the first sample of someone who said little
+	voiceClipGap = time.Second      // of silence after it
+	voiceClips   = 16               // the most voices a request starts with
+	voiceLead    = 72 * time.Second // of samples in one request: many voices get shorter ones
 )
 
 // voiceClip is a sample of a voice MOSS numbered, from the meeting itself.
@@ -38,7 +40,7 @@ type sampledDiarizer struct {
 func (d *sampledDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr.Result, error) {
 	req.Prompt, _, _ = strings.Cut(req.Prompt, mossCarry)
 	audio := req.Audio
-	lead, spans := joinClips(d.clips)
+	lead, spans := joinClips(fitClips(d.clips))
 	req.Audio = append(lead, audio...)
 	res, err := d.Diarizer.Diarize(ctx, req)
 	if err == nil && len(lead) > 0 && len(res.Segments) == 0 {
@@ -82,13 +84,20 @@ func (d *sampledDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr
 	return res, err
 }
 
-// sample keeps part as its voice's sample, when it is the first long enough.
+// sample keeps part as its voice's sample: the first long enough, and until
+// then the longest.
 func (d *sampledDiarizer) sample(part asr.SpeakerSegment, audio []byte) {
-	if part.End-part.Start < sharedVoiceMin || len(d.clips) == voiceClips ||
-		slices.ContainsFunc(d.clips, func(c voiceClip) bool { return c.id == part.Speaker }) {
+	i := slices.IndexFunc(d.clips, func(c voiceClip) bool { return c.id == part.Speaker })
+	length := part.End - part.Start
+	if length < voiceClipMin || i < 0 && len(d.clips) == voiceClips {
 		return
 	}
-	d.clips = append(d.clips, voiceClip{part.Speaker, clipPCM(audio, part.Start, part.End)})
+	clip := voiceClip{part.Speaker, clipPCM(audio, part.Start, part.End)}
+	if i < 0 {
+		d.clips = append(d.clips, clip)
+	} else if had := asr.Duration(d.clips[i].pcm, asr.SampleRate); had < sharedVoiceMin && length > had {
+		d.clips[i] = clip
+	}
 }
 
 // clipPCM is a copy of audio from start to end, at most voiceClipMax.
@@ -96,6 +105,15 @@ func clipPCM(audio []byte, start, end time.Duration) []byte {
 	from := min(samplesAt(start)*2, len(audio))
 	to := min(samplesAt(min(end, start+voiceClipMax))*2, len(audio))
 	return slices.Clone(audio[from:max(from, to)])
+}
+
+// fitClips shortens the samples to what voiceLead leaves each of them.
+func fitClips(clips []voiceClip) []voiceClip {
+	out := slices.Clone(clips)
+	for i, c := range out {
+		out[i].pcm = clipPCM(c.pcm, 0, voiceLead/time.Duration(len(clips))-voiceClipGap)
+	}
+	return out
 }
 
 // joinClips is the clips one after another with silence between, and where
@@ -130,8 +148,9 @@ func labelsIn(parts []asr.SpeakerSegment, spans []mtdWindow) []string {
 // voicesApart says whether a second voice is really another person. MOSS
 // follows the words too, and gives one person reading a dialogue two
 // numbers. So it hears the voice that spoke most with each other one again,
-// out of context: two people must come back apart in two orders that are
-// not simply taking turns, which is what it guesses from words.
+// out of context, in two orders that are not simply taking turns, which is
+// what it guesses from words. Two people must come back exactly as they are
+// in the first; in the second one of them may come back as two.
 func voicesApart(ctx context.Context, d asr.Diarizer, req asr.FileRequest, pcm []byte, lines []Segment) (bool, error) {
 	spoke := map[string]time.Duration{}
 	turns := map[string][]Segment{}
@@ -168,7 +187,8 @@ func voicesApart(ctx context.Context, d asr.Diarizer, req asr.FileRequest, pcm [
 			if err != nil {
 				return false, err
 			}
-			if apart = sameVoices(order, labelsIn(res.Segments, spans)); !apart {
+			labels := labelsIn(res.Segments, spans)
+			if apart = sameVoices(order, labels) || round == 1 && onePersonTwice(labels); !apart {
 				break
 			}
 		}
@@ -177,6 +197,13 @@ func voicesApart(ctx context.Context, d asr.Diarizer, req asr.FileRequest, pcm [
 		}
 	}
 	return false, nil
+}
+
+// onePersonTwice says whether labels, of a voice's two clips and then
+// another's, tell the voices apart and only split one of them.
+func onePersonTwice(labels []string) bool {
+	a, b, c, d := labels[0], labels[1], labels[2], labels[3]
+	return !slices.Contains(labels, "") && a != c && a != d && b != c && b != d && (a == b || c == d)
 }
 
 // sameVoices says whether labels tell the clips apart exactly as ids do.

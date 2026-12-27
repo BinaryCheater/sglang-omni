@@ -174,7 +174,7 @@ func FinalizePass(ctx context.Context, cfg Config, mt store.Meeting, onProgress 
 	}
 	if mic, ok := done[SourceMic]; ok && first == nil {
 		if len(done[SourceSystem]) > 0 {
-			room = nil // someone spoke on the call after all
+			room = room.onCall(mic, done[SourceSystem], found[SourceSystem], voices)
 		}
 		if room != nil && holdRelease != nil {
 			holdRelease() // as for the system track
@@ -265,6 +265,9 @@ func finalizeTrack(ctx context.Context, cfg Config, dir string, src Source, ts *
 			if d != nil {
 				independent := voices != nil && voices.model != nil && voices.model.independentChinese &&
 					voices.model.consent.Err() == nil && rate == asr.SampleRate && ts.kept == nil && lang.Canonical(req.Lang) == "zh"
+				if voices == nil || voices.model == nil { // voice matching works on the numbers of the standard requests
+					d = &sampledDiarizer{Diarizer: d}
+				}
 				segs, err := diarizeTrack(ctx, src, scriptedDiarizer{d, ta.Script, ta.Spoken}, req, rate, pcm, speech, independent, onProgress)
 				if err != nil {
 					return nil, err

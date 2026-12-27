@@ -37,6 +37,28 @@
       }
     ],
     "llm_selected": "Fixture Language Two",
+    "summary_llm": {
+      "value": "和上面相同",
+      "options": [
+        {
+          "label": "和上面相同",
+          "value": "",
+          "custom": false
+        },
+        {
+          "label": "Fixture Language One",
+          "value": "fixture-language-one",
+          "custom": false
+        },
+        {
+          "label": "Fixture Language Two",
+          "value": "fixture-language-two",
+          "custom": false
+        }
+      ],
+      "disabled": false,
+      "note": "写总结、回答问题"
+    },
     "no_llm": false,
     "correction_style": "Keep the conversation's tone. 保留英文产品名。",
     "correction_style_reset_disabled": false,

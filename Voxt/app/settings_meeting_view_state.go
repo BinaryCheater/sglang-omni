@@ -24,6 +24,7 @@ type settingsMeetingViewState struct {
 	ASRNote                      string                      `json:"asr_note,omitempty"`
 	LLMOptions                   []settingsLanguageViewState `json:"llm_options"`
 	LLMSelected                  string                      `json:"llm_selected"`
+	SummaryLLM                   featureSelectViewState      `json:"summary_llm"` // the summary's own model
 	NoLLM                        bool                        `json:"no_llm"`
 	CorrectionStyle              string                      `json:"correction_style"`
 	CorrectionStyleResetDisabled bool                        `json:"correction_style_reset_disabled"`
@@ -97,6 +98,14 @@ func buildSettingsMeetingViewState(translator *i18n.Translator, input settingsMe
 	}
 	if model, ok := local.Choose(input.ReadyLLM, input.Meeting.LLM); ok {
 		state.LLMSelected = model.Name
+	}
+	same := translator.T("Same AI service")
+	state.SummaryLLM = featureSelectViewState{Value: same, Note: translator.T("Writes the summary, answers questions"), Options: []featureOptionViewState{{Label: same}}}
+	for _, model := range input.ReadyLLM {
+		state.SummaryLLM.Options = append(state.SummaryLLM.Options, featureOptionViewState{Label: model.Name, Value: model.ID})
+		if model.ID == input.Meeting.SummaryLLM {
+			state.SummaryLLM.Value = model.Name
+		}
 	}
 
 	return state

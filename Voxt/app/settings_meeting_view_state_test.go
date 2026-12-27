@@ -42,6 +42,13 @@ func TestMeetingSettingsViewState(t *testing.T) {
 	if state.LLMSelected != "Second LLM" || settingsLanguageCode(state.LLMSelected, state.LLMOptions) != "llm-second" {
 		t.Fatalf("LLM options %+v, selected %q", state.LLMOptions, state.LLMSelected)
 	}
+	if state.SummaryLLM.Value != "Same AI service" {
+		t.Fatalf("summary model %q", state.SummaryLLM.Value)
+	}
+	input.Meeting.SummaryLLM = "llm-first"
+	if got := buildSettingsMeetingViewState(translator, input).SummaryLLM.Value; got != "First LLM" {
+		t.Fatalf("own summary model %q", got)
+	}
 	input.Meeting.LLM = ""
 	if selected := buildSettingsMeetingViewState(translator, input).LLMSelected; selected != "First LLM" {
 		t.Fatalf("default LLM label %q", selected)

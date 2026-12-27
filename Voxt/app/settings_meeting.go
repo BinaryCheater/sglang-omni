@@ -78,6 +78,8 @@ func meetingSettings(c *ui.Context, state settingsMeetingViewState, choice model
 		meetingSpeakers(c, state, actions)
 		service := choice.LLM.Value
 		featureModelSelectRow(c, "choice-llm", i18n.T("AI service"), choice.LLMLabel, &service, &choice.LLM, actions.setMeetingLLM)
+		summary := state.SummaryLLM.Value
+		featureModelSelectRow(c, "mt-summary-llm", i18n.T("AI service for the summary"), i18n.T("AI service for the summary"), &summary, &state.SummaryLLM, actions.setMeetingSummaryLLM)
 	})
 }
 

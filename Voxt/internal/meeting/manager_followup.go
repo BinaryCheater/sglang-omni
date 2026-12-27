@@ -22,7 +22,7 @@ func (m *Manager) AnswerMeetingFollowUp(ctx context.Context, meetingID, question
 	if m.cfg.LLM == nil {
 		return fmt.Errorf("meeting: no language model")
 	}
-	chat, err := m.cfg.LLM(ctx, m.cfg.Settings().LLM)
+	chat, err := m.cfg.LLM(ctx, m.cfg.Settings().SummaryModel())
 	if err != nil {
 		return err
 	}

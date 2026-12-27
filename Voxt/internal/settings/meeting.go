@@ -1,6 +1,8 @@
 // Meeting is the user's settings for meeting capture (C1-1b+).
 package settings
 
+import "cmp"
+
 // Meeting holds shortcuts and options for recording a meeting. Zero values
 // match Voxt 1.x defaults (mode "" = full meeting, no extra hotkeys).
 type Meeting struct {
@@ -29,6 +31,9 @@ type Meeting struct {
 	PowerSavingLiveOnly bool `json:"powerSavingLiveOnly,omitempty"`
 	// NoAutoSummary disables generating a summary when a meeting ends.
 	NoAutoSummary bool `json:"noAutoSummary,omitempty"`
+	// SummaryLLM is the language model that writes the summary and answers
+	// questions about the meeting; "" = LLM, which also corrects the lines.
+	SummaryLLM string `json:"summaryLLM,omitempty"`
 	// CorrectionStyle replaces the default transcript-correction rules; empty keeps them.
 	CorrectionStyle string `json:"correctionStyle,omitempty"`
 	// LiveSpeakers is separate from the existing opt-in MOSS final pass.
@@ -67,3 +72,6 @@ type CardPoint struct {
 	X int `json:"x"`
 	Y int `json:"y"`
 }
+
+// SummaryModel is the setting id of the model that writes the summary.
+func (m Meeting) SummaryModel() string { return cmp.Or(m.SummaryLLM, m.LLM) }

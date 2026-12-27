@@ -82,10 +82,15 @@ func TestGenerateSummarySuccess(t *testing.T) {
 	_ = s.Meetings().AppendSegments(ctx, created.Seq, []store.MeetingSegment{{Source: store.SegmentMic, Text: "note"}})
 	m := meeting.NewManager(meeting.Config{
 		Store: s.Meetings(),
-		LLM: func(context.Context, string) (meeting.SummaryChat, error) {
+		LLM: func(_ context.Context, id string) (meeting.SummaryChat, error) {
+			if id != "summary" {
+				t.Errorf("the summary asked model %q", id)
+			}
 			return stubLLM{}, nil
 		},
-		Settings: func() settings.Meeting { return settings.Meeting{} },
+		Settings: func() settings.Meeting {
+			return settings.Meeting{Feature: settings.Feature{LLM: "lines"}, SummaryLLM: "summary"}
+		},
 	})
 	if err := m.GenerateMeetingSummary(ctx, "m3"); err != nil {
 		t.Fatal(err)

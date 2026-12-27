@@ -359,6 +359,7 @@ And their own fields:
 | `features.meeting.onlyTranslation` | bool | `false` | `true` leaves the original out of Subtitles while they are translated | Only show the translation, in the captions’ menu |
 | `features.meeting.noCaptionOffer` | bool | `false` | | Offer live captions (on while this is `false`). “Don’t offer captions again” on the card saves `true` |
 | `features.meeting.lang` | string | `""` | a language code; `""` = the main language | Spoken language |
+| `features.meeting.summaryLLM` | string | `""` | the language model that writes the summary and answers questions; `""` = `features.meeting.llm` | Settings → Meetings → AI service for the summary |
 | `features.meeting.correctionStyle` | string | `""` | correction rules for the language model; `""` = the built-in rules | Settings → Meetings → Correction rules |
 | `features.meeting.nextContext` | string | `""` | free text for the next meeting (topic, names, terms); the meeting that starts takes it as its own context and this is cleared | Meetings → Context for the next meeting |
 | `features.meeting.noDetect` | bool | `false` | | Offer to record (on while this is `false`). The detected-meeting card’s “Don’t ask again” saves `true`; enable this switch again to restore detection |

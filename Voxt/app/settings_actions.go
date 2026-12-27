@@ -55,6 +55,7 @@ type settingsMeetingActions interface {
 	setMeetingSpeakers(when string)
 	downloadMeetingSpeakerModel()
 	setMeetingLLM(languageModelID string)
+	setMeetingSummaryLLM(languageModelID string)
 }
 
 type settingsStorageActions interface {

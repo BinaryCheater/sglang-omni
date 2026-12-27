@@ -81,6 +81,7 @@ func protectedSettings(ctx context.Context, current, incoming string) ([]byte, e
 	src.Features.Meeting.PowerSaving = dst.Features.Meeting.PowerSaving
 	src.Features.Meeting.PowerSavingLiveOnly = dst.Features.Meeting.PowerSavingLiveOnly
 	src.Features.Meeting.PowerSavingModel = dst.Features.Meeting.PowerSavingModel
+	src.Features.Meeting.SummaryLLM = dst.Features.Meeting.SummaryLLM
 	src.Features.Translate.Fallback = dst.Features.Translate.Fallback
 	for a, b := range map[*settings.Feature]settings.Feature{
 		&src.Features.Transcribe.Feature: dst.Features.Transcribe.Feature,

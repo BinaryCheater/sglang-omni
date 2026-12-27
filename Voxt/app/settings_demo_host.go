@@ -238,6 +238,10 @@ func (host *meetingDemoHost) downloadMeetingSpeakerModel() {
 func (host *meetingDemoHost) setMeetingSpeakers(when string) {
 	host.record("setMeetingSpeakers %s", when)
 }
+func (host *meetingDemoHost) setMeetingSummaryLLM(languageModelID string) {
+	host.record("setMeetingSummaryLLM %s", languageModelID)
+}
+
 func (host *meetingDemoHost) setMeetingLLM(languageModelID string) {
 	host.record("setMeetingLLM %s", languageModelID)
 }

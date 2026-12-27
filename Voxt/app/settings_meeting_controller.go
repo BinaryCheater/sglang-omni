@@ -151,6 +151,10 @@ func (a *app) setMeetingLLM(languageModelID string) {
 	a.updateSettings(func(current *settings.Settings) { current.Features.Meeting.LLM = languageModelID })
 }
 
+func (a *app) setMeetingSummaryLLM(languageModelID string) {
+	a.updateSettings(func(current *settings.Settings) { current.Features.Meeting.SummaryLLM = languageModelID })
+}
+
 func b2s(value bool) string {
 	if value {
 		return "1"

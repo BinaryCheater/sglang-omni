@@ -55,7 +55,7 @@ func (m *Manager) generateMeetingSummary(ctx context.Context, meetingID string, 
 	if m.cfg.LLM == nil {
 		return fmt.Errorf("meeting: no language model")
 	}
-	chat, err := m.cfg.LLM(ctx, m.cfg.Settings().LLM)
+	chat, err := m.cfg.LLM(ctx, m.cfg.Settings().SummaryModel())
 	if err != nil {
 		return err
 	}
@@ -89,7 +89,7 @@ func (m *Manager) generateMeetingSummary(ctx context.Context, meetingID string, 
 	// (Ollama's default does), and the summary would miss the start: it
 	// gets windows from the outset.
 	window := settings.Or(tuning.SummaryWindowWords, summaryWindowWords)
-	local := m.cfg.LLMIsLocal != nil && m.cfg.LLMIsLocal(m.cfg.Settings().LLM)
+	local := m.cfg.LLMIsLocal != nil && m.cfg.LLMIsLocal(m.cfg.Settings().SummaryModel())
 	first := wholeMeeting
 	if local || tuning.SummaryInWindows {
 		first = window

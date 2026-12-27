@@ -366,12 +366,38 @@ func TestSampledDiarizerKeepsNumbers(t *testing.T) {
 // TestMicrophoneRequestsCarryNoText: the last lines as text make MOSS leave
 // out its speaker marks, so the microphone's later requests have none.
 func TestMicrophoneRequestsCarryNoText(t *testing.T) {
-	d := &seqDiarizer{results: []asr.Result{heard(said("S01", 0, 1, "hello team")), heard(said("S01", 2, 3, "more"))}}
+	inner := &seqDiarizer{results: []asr.Result{heard(said("S01", 0, 1, "hello team")), heard(said("S01", 2, 3, "more"))}}
+	d := &sampledDiarizer{Diarizer: inner}
 	pcm := make([]byte, 200*asr.BytesPerSecond)
-	if _, err := diarizeTrack(context.Background(), SourceMic, d, asr.FileRequest{}, asr.SampleRate, pcm, []vad.Segment{{End: len(pcm) / 2}}, nil); err != nil {
+	if _, err := diarizeTrack(context.Background(), SourceMic, d, asr.FileRequest{}, asr.SampleRate, pcm, []vad.Segment{{End: len(pcm) / 2}}, false, nil); err != nil {
 		t.Fatal(err)
 	}
-	if len(d.requests) != 2 || d.requests[1].Prompt != mossPrompt {
-		t.Errorf("the second request's prompt %q", d.requests[1].Prompt)
+	if len(inner.requests) != 2 || inner.requests[1].Prompt != mossPrompt {
+		t.Errorf("the later requests %d, the last prompt %q", len(inner.requests), inner.requests[len(inner.requests)-1].Prompt)
+	}
+}
+
+// cutDiarizer cuts every answer at the token limit.
+type cutDiarizer struct{ *seqDiarizer }
+
+func (d cutDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr.Result, error) {
+	res, _ := d.seqDiarizer.Diarize(ctx, req)
+	return res, &asr.Error{Kind: asr.KindServer, Code: asr.CodeTokenLimit}
+}
+
+// TestSampledDiarizerReadsACutAnswer: diarizeTrack keeps a short piece's cut
+// answer, which must not have the voices' samples in it.
+func TestSampledDiarizerReadsACutAnswer(t *testing.T) {
+	d := &sampledDiarizer{
+		Diarizer: cutDiarizer{&seqDiarizer{results: []asr.Result{heard(said("S02", 0, 4, "the sample"), said("S02", 5, 9, "the piece"))}}},
+		clips:    []voiceClip{{"S01", levelPCM(4*time.Second, voiceLevel)}}, seen: 1,
+	}
+	got, err := d.Diarize(context.Background(), asr.FileRequest{Audio: levelPCM(10*time.Second, voiceLevel)})
+	var limit *asr.Error
+	if !errors.As(err, &limit) || limit.Code != asr.CodeTokenLimit {
+		t.Errorf("error %v", err)
+	}
+	if want := []asr.SpeakerSegment{said("S01", 0, 4, "the piece")}; !slices.Equal(got.Segments, want) {
+		t.Errorf("segments %+v, want %+v", got.Segments, want)
 	}
 }

@@ -127,7 +127,7 @@ func (s *sharedMic) diarize(ctx context.Context, cfg Config, dir string, named b
 		return nil, false, fmt.Errorf("meeting: microphone recorded at %d Hz", rate)
 	}
 	_, req := finalRequest(ta, rate)
-	lines, err = diarizeTrack(ctx, SourceMic, scriptedDiarizer{&sampledDiarizer{Diarizer: d}, ta.Script}, req, rate, pcm, s.speech, onProgress)
+	lines, err = diarizeTrack(ctx, SourceMic, scriptedDiarizer{&sampledDiarizer{Diarizer: d}, ta.Script, ta.Spoken}, req, rate, pcm, s.speech, false, onProgress)
 	if err != nil || named {
 		return lines, len(lines) > 0, err
 	}

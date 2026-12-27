@@ -3,8 +3,10 @@ package meeting
 import (
 	"cmp"
 	"context"
+	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/sgl-project/sglang-omni/Voxt/internal/asr"
@@ -34,6 +36,7 @@ type sampledDiarizer struct {
 }
 
 func (d *sampledDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr.Result, error) {
+	req.Prompt, _, _ = strings.Cut(req.Prompt, mossCarry)
 	audio := req.Audio
 	lead, spans := joinClips(d.clips)
 	req.Audio = append(lead, audio...)
@@ -43,7 +46,10 @@ func (d *sampledDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr
 		lead, spans, req.Audio = nil, nil, audio
 		res, err = d.Diarizer.Diarize(ctx, req)
 	}
-	if err != nil {
+	// An answer cut at the token limit is still read: diarizeTrack keeps it
+	// for a piece too short to halve, and it must not have the samples.
+	var limit *asr.Error
+	if err != nil && (!errors.As(err, &limit) || limit.Code != asr.CodeTokenLimit) {
 		return res, err
 	}
 	ids := map[string]string{}
@@ -73,7 +79,7 @@ func (d *sampledDiarizer) Diarize(ctx context.Context, req asr.FileRequest) (asr
 	if len(lead) > 0 {
 		res.Text = "" // it has the samples' words
 	}
-	return res, nil
+	return res, err
 }
 
 // sample keeps part as its voice's sample, when it is the first long enough.
